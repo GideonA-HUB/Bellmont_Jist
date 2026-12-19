@@ -14,15 +14,18 @@ const REGISTER_STEPS: Record<number, string[]> = {
   3: ["password", "password_confirm", "transaction_pin", "terms_accepted"],
 };
 
+const PHONE_PLACEHOLDER = "+1 (202) 555-0123";
+
 function normalizePhone(value: string) {
-  const compact = value.trim().replace(/[\s().-]/g, "");
-  if (/^\d{10}$/.test(compact)) return `+1${compact}`;
-  if (/^1\d{10}$/.test(compact)) return `+${compact}`;
-  return compact;
+  const trimmed = value.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  if (!trimmed.startsWith("+") && digits.length === 10) return `+1${digits}`;
+  if (!trimmed.startsWith("+") && digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
+  return trimmed.startsWith("+") ? `+${digits}` : digits;
 }
 
-function isUsPhone(value: string) {
-  return /^\+1\d{10}$/.test(value);
+function looksLikePhone(value: string) {
+  return /^\+?\d{7,15}$/.test(value);
 }
 
 function isAdult(value: string) {
@@ -222,8 +225,8 @@ export function RegisterPage() {
     const nextErrors: Record<string, string> = {};
     if (current === 1) {
       const phone = normalizePhone(values.phone || "");
-      if (!isUsPhone(phone)) {
-        nextErrors.phone = "Enter a valid US phone number.";
+      if (!looksLikePhone(phone)) {
+        nextErrors.phone = "Enter a phone number.";
       }
       if (!values.date_of_birth || !isAdult(values.date_of_birth)) {
         nextErrors.date_of_birth = "You must be at least 18 years old to open an account.";
@@ -310,7 +313,7 @@ export function RegisterPage() {
             <TextInput label="Middle name" name="middle_name" value={values.middle_name || ""} onChange={(e) => update("middle_name", e.target.value)} error={fieldError("middle_name")} />
             <TextInput label="Last name" name="last_name" required value={values.last_name || ""} onChange={(e) => update("last_name", e.target.value)} error={fieldError("last_name")} />
             <TextInput label="Email" name="email" type="email" required value={values.email || ""} onChange={(e) => update("email", e.target.value)} error={fieldError("email")} />
-            <TextInput label="Phone" name="phone" placeholder="+12025550148" required value={values.phone || ""} onChange={(e) => update("phone", e.target.value)} error={fieldError("phone")} />
+            <TextInput label="Phone" name="phone" placeholder={PHONE_PLACEHOLDER} required value={values.phone || ""} onChange={(e) => update("phone", e.target.value)} error={fieldError("phone")} />
             <TextInput label="Date of birth" name="date_of_birth" type="date" required value={values.date_of_birth || ""} onChange={(e) => update("date_of_birth", e.target.value)} error={fieldError("date_of_birth")} />
           </>
         ) : null}

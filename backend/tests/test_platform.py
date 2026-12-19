@@ -107,16 +107,17 @@ def test_register_login_and_protected_dashboard(api):
 
 @pytest.mark.django_db
 def test_register_phone_format(api):
-    local = register(api, phone="08011111111")
-    assert local.status_code == 400
-    assert "phone" in local.data["errors"]
-    nigerian = register(api, email="ng@example.com", phone="+2348011111199")
-    assert nigerian.status_code == 400
-    assert "phone" in nigerian.data["errors"]
-    spaced = register(api, email="spaced@example.com", phone="+1 202 555 0199")
+    letters = register(api, phone="call-me")
+    assert letters.status_code == 400
+    assert "phone" in letters.data["errors"]
+    short = register(api, email="shortphone@example.com", phone="+123678907")
+    assert short.status_code == 201, short.data
+    international = register(api, email="intl@example.com", phone="+2348011111199")
+    assert international.status_code == 201, international.data
+    spaced = register(api, email="spaced@example.com", phone="+1 (202) 555-0199")
     assert spaced.status_code == 201, spaced.data
-    ten_digit = register(api, email="tendigit@example.com", phone="2025550188")
-    assert ten_digit.status_code == 201, ten_digit.data
+    local = register(api, email="local@example.com", phone="(202) 555-0188")
+    assert local.status_code == 201, local.data
     ngn = register(api, email="ngn@example.com", phone="+12025550177", currency="NGN")
     assert ngn.status_code == 400
     assert "currency" in ngn.data["errors"]

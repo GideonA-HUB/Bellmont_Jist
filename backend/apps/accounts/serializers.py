@@ -12,17 +12,18 @@ from apps.core.constants import CURRENCY_CODES, resolve_timezone
 from apps.core.crypto import decrypt_text, encrypt_text
 from apps.customers.models import CustomerProfile
 
-PHONE_RE = re.compile(r"^\+1\d{10}$")
-PHONE_EXAMPLE = "+12025550148"
+PHONE_RE = re.compile(r"^\+?\d{7,15}$")
+PHONE_EXAMPLE = "+1 (202) 555-0123"
 
 
 def normalize_phone(value: str) -> str:
-    phone = re.sub(r"[\s().-]", "", value.strip())
-    if re.fullmatch(r"\d{10}", phone):
-        return f"+1{phone}"
-    if re.fullmatch(r"1\d{10}", phone):
-        return f"+{phone}"
-    return phone
+    trimmed = value.strip()
+    digits = re.sub(r"\D", "", trimmed)
+    if not trimmed.startswith("+") and len(digits) == 10:
+        return f"+1{digits}"
+    if not trimmed.startswith("+") and len(digits) == 11 and digits.startswith("1"):
+        return f"+{digits}"
+    return f"+{digits}" if trimmed.startswith("+") else digits
 
 
 def require_adult(value: date) -> None:
@@ -61,7 +62,7 @@ class RegisterSerializer(serializers.Serializer):
     def validate_phone(self, value):
         phone = normalize_phone(value)
         if not PHONE_RE.match(phone):
-            raise serializers.ValidationError(f"Enter a US phone number, for example {PHONE_EXAMPLE}.")
+            raise serializers.ValidationError("Enter a phone number.")
         if User.objects.filter(phone=phone).exists():
             raise serializers.ValidationError("An account with this phone number already exists.")
         return phone

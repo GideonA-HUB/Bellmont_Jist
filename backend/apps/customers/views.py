@@ -83,11 +83,11 @@ class ProfileView(APIView):
                         raise ValidationError({"timezone": "Enter a valid IANA timezone."}) from exc
                 if field == "phone" and value:
                     from apps.accounts.models import User
-                    from apps.accounts.serializers import PHONE_EXAMPLE, PHONE_RE, normalize_phone
+                    from apps.accounts.serializers import PHONE_RE, normalize_phone
 
                     phone = normalize_phone(str(value))
                     if phone != user.phone and not PHONE_RE.match(phone):
-                        raise ValidationError({"phone": f"Enter a US phone number, for example {PHONE_EXAMPLE}."})
+                        raise ValidationError({"phone": "Enter a phone number."})
                     if User.objects.exclude(pk=user.pk).filter(phone=phone).exists():
                         raise ValidationError({"phone": "That phone number is already in use."})
                     value = phone
