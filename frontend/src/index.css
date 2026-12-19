@@ -226,6 +226,127 @@ img { max-width: 100%; }
   padding: 12px 14px;
 }
 
+.home-anchor { scroll-margin-top: 148px; }
+.home-jump {
+  position: sticky;
+  top: 76px;
+  z-index: 30;
+  background: rgba(245, 248, 251, 0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(7, 59, 101, 0.06);
+}
+.home-jump-inner {
+  width: min(1160px, calc(100% - 32px));
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 0;
+  scrollbar-width: none;
+}
+.home-jump-inner::-webkit-scrollbar { display: none; }
+.home-jump a {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--btb-navy);
+  font-weight: 700;
+  font-size: 0.88rem;
+  background: white;
+  border: 1px solid rgba(7, 59, 101, 0.08);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.home-jump a:hover { background: var(--btb-navy); color: white; transform: translateY(-1px); }
+.home-photo { object-position: center; }
+.home-why, .home-service-grid, .home-steps, .home-faq {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+}
+.home-why { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.home-service-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home-photo-card { overflow: hidden; padding: 0; }
+.home-photo-card img { width: 100%; height: 210px; object-fit: cover; display: block; }
+.home-photo-card div { padding: 20px 22px 22px; }
+.home-photo-card h3, .home-feature-list h3, .step h3, .feature h3 { margin: 0 0 8px; }
+.home-soft { background: linear-gradient(180deg, #eef6fb, #f5f8fb); }
+.home-feature-list { display: grid; gap: 16px; margin-top: 8px; }
+.home-feature-list article {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: white;
+  border: 1px solid rgba(7, 59, 101, 0.06);
+  box-shadow: var(--shadow);
+}
+.home-open-head {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 28px;
+  align-items: center;
+}
+.home-open-photo {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+.home-faq details { padding: 0; }
+.home-faq summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 20px 22px;
+  font-weight: 800;
+  color: var(--btb-navy);
+}
+.home-faq summary::-webkit-details-marker { display: none; }
+.home-faq summary::after {
+  content: "+";
+  float: right;
+  color: var(--btb-blue);
+  font-weight: 700;
+}
+.home-faq details[open] summary::after { content: "–"; }
+.home-faq details p { margin: 0; padding: 0 22px 20px; }
+.home-cta {
+  position: relative;
+  min-height: 460px;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  color: white;
+}
+.home-cta img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.home-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(6, 43, 75, 0.88), rgba(8, 127, 193, 0.55));
+}
+.home-cta-copy {
+  position: relative;
+  z-index: 1;
+  width: min(1160px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 72px 0;
+}
+.home-cta h2 { font-size: clamp(2rem, 4vw, 3.2rem); margin: 0 0 12px; }
+.home-cta p { max-width: 520px; color: rgba(255,255,255,0.88); }
+.home-cta .eyebrow { color: #9fe0fb; }
+.reveal { transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal-ready .reveal { opacity: 0; transform: translateY(28px); }
+.reveal-ready .reveal.in { opacity: 1; transform: none; }
+
 .auth-shell {
   min-height: 100vh;
   display: grid;
@@ -473,7 +594,10 @@ th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #edf2f6;
   }
   .menu-toggle { display: block; }
   .grid-4, .grid-3, .grid-2, .quick-grid, .footer-grid, .auth-shell, .app-shell, .page-hero-grid, .split, .contact-layout, .contact-methods, .photo-strip { grid-template-columns: 1fr; }
-  .page-hero-photo, .split-photo { height: 280px; }
+  .page-hero-photo, .split-photo, .home-open-photo { height: 280px; }
+  .home-why, .home-service-grid, .home-steps, .home-faq, .home-open-head { grid-template-columns: 1fr; }
+  .home-jump { top: 76px; }
+  .home-cta { min-height: 420px; }
   .contact-form { position: static; }
   .split.reverse { direction: ltr; }
   .auth-shell { grid-template-columns: 1fr; }
