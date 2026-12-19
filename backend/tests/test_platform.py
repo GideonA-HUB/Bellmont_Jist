@@ -71,6 +71,8 @@ def login(api, email="amara@example.com"):
     response = api.post("/api/v1/auth/login/", {"email": email, "password": PASSWORD}, format="json")
     assert response.status_code == 200, response.data
     api.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
+    accepted = api.post("/api/v1/auth/accept-terms/", {"version": "2026-12-19"}, format="json")
+    assert accepted.status_code == 200, accepted.data
     return response
 
 
@@ -94,7 +96,13 @@ def test_register_login_and_protected_dashboard(api):
     bad = api.post("/api/v1/auth/login/", {"email": "amara@example.com", "password": "wrong-password"}, format="json")
     assert bad.status_code == 401
 
-    login(api)
+    signed_in = api.post("/api/v1/auth/login/", {"email": "amara@example.com", "password": PASSWORD}, format="json")
+    assert signed_in.status_code == 200
+    api.credentials(HTTP_AUTHORIZATION=f"Bearer {signed_in.data['access']}")
+    blocked_terms = api.get("/api/v1/accounts/summary/")
+    assert blocked_terms.status_code == 403
+    accepted = api.post("/api/v1/auth/accept-terms/", {"version": "2026-12-19"}, format="json")
+    assert accepted.status_code == 200
     summary = api.get("/api/v1/accounts/summary/")
     assert summary.status_code == 200
     assert summary.data["available_balance"] == "0.00"

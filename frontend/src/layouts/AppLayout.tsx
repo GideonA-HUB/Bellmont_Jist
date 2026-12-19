@@ -55,6 +55,7 @@ export default function AppLayout() {
 
   useEffect(() => {
     void loadAssets();
+    if (!user?.site_terms_accepted) return;
     async function load() {
       const [summary, notes] = await Promise.all([
         api.get("/api/v1/accounts/summary/"),
@@ -65,7 +66,7 @@ export default function AppLayout() {
       setUnread(notes.data.unread_count || 0);
     }
     void load().catch(() => undefined);
-  }, [loadAssets]);
+  }, [loadAssets, user?.site_terms_accepted]);
 
   const initials = `${user?.first_name?.[0] || ""}${user?.last_name?.[0] || ""}`.toUpperCase();
 
@@ -122,9 +123,25 @@ export default function AppLayout() {
           </div>
         </header>
         <div className="content">
-          {!user?.email_verified ? <div className="notice">Verify your email before moving money. Check your inbox or resend verification from Settings.</div> : null}
-          {user?.kyc_status !== "verified" ? <div className="notice">Identity verification is {user?.kyc_status}. Transfers and loans stay locked until compliance approves your documents.</div> : null}
+          {!user?.site_terms_accepted ? (
+            <div className="card empty">
+              <h2>Online banking is locked</h2>
+              <p>Accept the website terms for bellmonttrustbank.com to continue.</p>
+            </div>
+          ) : (
+          <>
+          {user?.kyc_status !== "verified" ? (
+            <div className="compliance-strip">
+              <div>
+                <strong>Identity verification: {user?.kyc_status}</strong>
+                <p>Complete the detailed KYC form in Settings so compliance can review your documents.</p>
+              </div>
+              <NavLink className="btn btn-light" to="/app/settings#kyc">Open KYC</NavLink>
+            </div>
+          ) : null}
           <Outlet />
+          </>
+          )}
         </div>
       </div>
     </div>

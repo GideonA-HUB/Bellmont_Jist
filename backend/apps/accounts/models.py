@@ -39,6 +39,8 @@ class User(AbstractUser):
     postal_code = models.CharField(max_length=24, blank=True)
     email_verified = models.BooleanField(default=False)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
+    site_terms_accepted_at = models.DateTimeField(null=True, blank=True)
+    site_terms_version = models.CharField(max_length=32, blank=True)
     failed_login_attempts = models.PositiveIntegerField(default=0)
     locked_until = models.DateTimeField(null=True, blank=True)
     mfa_enabled = models.BooleanField(default=False)
@@ -65,3 +67,9 @@ class User(AbstractUser):
     @property
     def pin_set(self) -> bool:
         return bool(self.transaction_pin)
+
+    @property
+    def site_terms_accepted(self) -> bool:
+        from apps.accounts.terms import SITE_TERMS_VERSION
+
+        return bool(self.site_terms_accepted_at and self.site_terms_version == SITE_TERMS_VERSION)

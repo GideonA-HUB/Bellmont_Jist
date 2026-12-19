@@ -1,18 +1,24 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import api from "../../api/client";
-import SnakeLoader, { Skeleton } from "../../components/common/SnakeLoader";
+import { Skeleton } from "../../components/common/SnakeLoader";
+import { EmptyState, PageIntro, StatusPill } from "../../components/portal/PortalBits";
 import { useClock } from "../../hooks/useClock";
 import { usePageMeta } from "../../hooks/usePageMeta";
+import { useAuth } from "../../stores/auth";
 import { formatMoney, formatWhen } from "../../utils/format";
 
 type Summary = {
   available_balance: string;
+  ledger_balance: string;
+  held_balance: string;
   monthly_income: string;
   monthly_outgoing: string;
   transaction_limit: string;
   pending_transactions: number;
+  pending_amount: string;
   transaction_volume: string;
+  completed_count: number;
   currency: string;
   account_number: string;
   status: string;
@@ -31,18 +37,20 @@ type Txn = {
 };
 
 const actions = [
-  ["/app/transfers/local", "Send Money", "Move funds locally"],
-  ["/app/deposits", "Deposit Funds", "Request a verified deposit"],
-  ["/app/cards", "Apply for a Card", "Virtual or physical request"],
-  ["/app/transactions", "View Transactions", "Search your history"],
-  ["/app/transfers/international", "International Transfer", "Prepare a wire"],
-  ["/app/loans", "Request a Loan", "Submit an application"],
-  ["/app/support", "Contact Support", "Open a ticket"],
+  ["/app/transfers/local", "Send money", "Local transfer with review and PIN"],
+  ["/app/deposits", "Deposit funds", "Request a verified sandbox deposit"],
+  ["/app/cards", "Cards", "Apply for or manage a card request"],
+  ["/app/transactions", "Transactions", "Search credits, debits, and receipts"],
+  ["/app/transfers/international", "International wire", "Prepare a wire instruction"],
+  ["/app/loans", "Request a loan", "Submit an application for review"],
+  ["/app/settings", "Settings and KYC", "Profile, uploads, and identity review"],
+  ["/app/support", "Contact support", "Open or follow a ticket"],
 ];
 
 export default function DashboardPage() {
   usePageMeta("Dashboard", "Your Bellmont Trust Bank account overview.");
   const clock = useClock();
+  const user = useAuth((state) => state.user);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [transactions, setTransactions] = useState<Txn[]>([]);
   const [hidden, setHidden] = useState(true);
@@ -57,7 +65,7 @@ export default function DashboardPage() {
       try {
         const [summaryRes, txnRes, profileRes] = await Promise.all([
           api.get("/api/v1/accounts/summary/", { params: { timezone: clock.timeZone } }),
-          api.get("/api/v1/transactions/", { params: { page_size: 6 } }),
+          api.get("/api/v1/transactions/", { params: { page_size: 8 } }),
           api.get("/api/v1/customers/profile/"),
         ]);
         if (!active) return;
@@ -74,13 +82,13 @@ export default function DashboardPage() {
     };
   }, [clock.timeZone, location.key]);
 
-  const cards = useMemo(() => {
+  const metrics = useMemo(() => {
     if (!summary) return [];
     return [
-      ["Current Balance", summary.available_balance, "Available funds"],
-      ["Monthly Income", summary.monthly_income, "Incoming this month"],
-      ["Monthly Outgoing", summary.monthly_outgoing, "Outgoing this month"],
-      ["Transaction Limit", summary.transaction_limit, "Per transaction"],
+      ["Available balance", summary.available_balance, "Ready to use"],
+      ["Monthly income", summary.monthly_income, "Incoming this month"],
+      ["Monthly outgoing", summary.monthly_outgoing, "Outgoing this month"],
+      ["Transaction limit", summary.transaction_limit, "Per instruction"],
     ];
   }, [summary]);
 
@@ -100,24 +108,19 @@ export default function DashboardPage() {
   }
 
   return (
-    <>
-      <div className="grid-4">
-        {cards.map(([label, value, hint]) => (
-          <article className="card summary-card" key={label}>
-            <span className="muted">{label}</span>
-            <strong>{formatMoney(value, summary.currency, label === "Current Balance" && hidden)}</strong>
-            <small className="muted">{hint}</small>
-          </article>
-        ))}
-      </div>
+    <div className="portal-stack">
+      <PageIntro
+        eyebrow="Account overview"
+        title={`${clock.greeting}, ${name || user?.first_name || "there"}`}
+        copy={`${clock.dateLabel} · ${clock.timeLabel}. Review balances, recent activity, and the next task without leaving the overview.`}
+        actions={<Link className="btn btn-primary" to="/app/transfers/local">Send money</Link>}
+      />
 
-      <div className="grid-2">
-        <section className="overview">
-          <p>{clock.greeting}, {name}</p>
-          <h2 style={{ margin: "4px 0" }}>{clock.timeLabel}</h2>
-          <p>{clock.dateLabel}</p>
+      <section className="dash-hero">
+        <div className="overview dash-balance">
+          <p>Checking · {summary.currency}</p>
           <div className="balance-row">
-            <strong style={{ fontSize: "2rem" }}>{formatMoney(summary.available_balance, summary.currency, hidden)}</strong>
+            <strong>{formatMoney(summary.available_balance, summary.currency, hidden)}</strong>
             <button className="btn btn-light" type="button" onClick={() => setHidden((value) => !value)}>
               {hidden ? "Show" : "Hide"}
             </button>
@@ -126,71 +129,81 @@ export default function DashboardPage() {
           <div className="hero-actions">
             <Link className="btn btn-light" to="/app/transactions">Transactions</Link>
             <Link className="btn btn-navy" to="/app/deposits">Top up</Link>
+            <Link className="btn btn-light" to="/app/transfers/history">Transfer history</Link>
           </div>
-        </section>
-        <section className="card" style={{ padding: 22 }}>
-          <h3>Account Statistics</h3>
-          <p>Transaction Limit: <strong>{formatMoney(summary.transaction_limit, summary.currency)}</strong></p>
-          <p>Pending Transactions: <strong>{summary.pending_transactions}</strong></p>
-          <p>Transaction Volume: <strong>{formatMoney(summary.transaction_volume, summary.currency)}</strong></p>
-          <p className="notice">Figures come from the sandbox ledger. Pending items are excluded from completed volume.</p>
-        </section>
+        </div>
+        <aside className="card dash-side">
+          <h2>Account snapshot</h2>
+          <dl className="detail-list">
+            <div><dt>Ledger balance</dt><dd>{formatMoney(summary.ledger_balance, summary.currency, hidden)}</dd></div>
+            <div><dt>Held amount</dt><dd>{formatMoney(summary.held_balance, summary.currency)}</dd></div>
+            <div><dt>Pending items</dt><dd>{summary.pending_transactions}</dd></div>
+            <div><dt>Pending amount</dt><dd>{formatMoney(summary.pending_amount, summary.currency)}</dd></div>
+            <div><dt>Completed volume</dt><dd>{formatMoney(summary.transaction_volume, summary.currency)}</dd></div>
+            <div><dt>Completed count</dt><dd>{summary.completed_count}</dd></div>
+          </dl>
+          <p className="notice">Figures come from the sandbox ledger. Pending items stay out of completed volume.</p>
+        </aside>
+      </section>
+
+      <div className="grid-4">
+        {metrics.map(([label, value, hint]) => (
+          <article className="card summary-card" key={label}>
+            <span className="muted">{label}</span>
+            <strong>{formatMoney(value, summary.currency, label === "Available balance" && hidden)}</strong>
+            <small className="muted">{hint}</small>
+          </article>
+        ))}
       </div>
 
+      <section className="card portal-panel">
+        <div className="panel-head">
+          <div>
+            <h2>Recent activity</h2>
+            <p className="muted">Credits and debits from the current account, with a receipt on every reference.</p>
+          </div>
+          <Link to="/app/transactions">View all</Link>
+        </div>
+        {transactions.length === 0 ? (
+          <EmptyState
+            title="No transactions yet."
+            copy="Your transaction history will appear here after a verified deposit or a completed transfer."
+            action={<Link className="btn btn-primary" to="/app/deposits">Make a deposit</Link>}
+          />
+        ) : (
+          <div className="activity-list">
+            {transactions.map((item) => (
+              <Link className="activity-row" to={`/app/transactions/${item.id}`} key={item.id}>
+                <div>
+                  <strong>{item.description || item.reference}</strong>
+                  <small>{item.type.replaceAll("_", " ")} · {formatWhen(item.created_at, clock.timeZone)}</small>
+                </div>
+                <div className="activity-meta">
+                  <strong className={item.direction === "debit" ? "debit" : "credit"}>
+                    {item.direction === "debit" ? "-" : "+"}{formatMoney(item.amount, item.currency)}
+                  </strong>
+                  <StatusPill value={item.status} />
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
       <section>
-        <h2>What would you like to do today?</h2>
+        <div className="panel-head">
+          <h2>What would you like to do today?</h2>
+        </div>
         <div className="quick-grid">
           {actions.map(([to, title, copy]) => (
             <Link className="card quick-card" to={to} key={to}>
-              <span className="icon-badge">→</span>
+              <span className="icon-badge">{title.slice(0, 1)}</span>
               <strong>{title}</strong>
               <span className="muted">{copy}</span>
             </Link>
           ))}
         </div>
       </section>
-
-      <section className="card" style={{ padding: 18 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-          <h3>Recent Transactions</h3>
-          <Link to="/app/transactions">View All</Link>
-        </div>
-        {transactions.length === 0 ? (
-          <div className="empty">
-            <h3>No transactions yet.</h3>
-            <p>Your transaction history will appear here.</p>
-            <Link className="btn btn-primary" to="/app/deposits">Make a deposit</Link>
-          </div>
-        ) : (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Reference</th>
-                  <th>Type</th>
-                  <th>Description</th>
-                  <th>Amount</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.map((item) => (
-                  <tr key={item.id}>
-                    <td><Link to={`/app/transactions/${item.id}`}>{item.reference}</Link></td>
-                    <td>{item.type.replaceAll("_", " ")}</td>
-                    <td>{item.description}</td>
-                    <td>{item.direction === "debit" ? "-" : "+"}{formatMoney(item.amount, item.currency)}</td>
-                    <td>{formatWhen(item.created_at, clock.timeZone)}</td>
-                    <td><span className={`status ${item.status}`}>{item.status}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-      <span style={{ display: "none" }}><SnakeLoader /></span>
-    </>
+    </div>
   );
 }

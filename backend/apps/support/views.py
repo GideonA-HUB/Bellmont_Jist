@@ -54,6 +54,8 @@ class TicketListCreateView(APIView):
             subject=subject,
         )
         attachment = request.FILES.get("attachment")
+        if attachment and not attachment.size:
+            attachment = None
         if attachment and attachment.size > 4 * 1024 * 1024:
             ticket.delete()
             raise ValidationError({"attachment": "Attachment must be 4 MB or smaller."})
@@ -87,6 +89,8 @@ class TicketReplyView(APIView):
         if len(body) < 2:
             raise ValidationError({"body": "Write a reply."})
         attachment = request.FILES.get("attachment")
+        if attachment and not attachment.size:
+            attachment = None
         message = SupportMessage(ticket=ticket, author=request.user, body=body)
         if attachment:
             message.attachment = attachment

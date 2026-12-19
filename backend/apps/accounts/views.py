@@ -265,6 +265,34 @@ class MeView(APIView):
         return Response(SessionUserSerializer(request.user, context={"request": request}).data)
 
 
+class AcceptTermsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from apps.accounts.terms import SITE_TERMS_DOMAIN, SITE_TERMS_VERSION
+
+        version = str(request.data.get("version") or SITE_TERMS_VERSION).strip()
+        if version != SITE_TERMS_VERSION:
+            return Response({"detail": "Accept the current website terms to continue.", "errors": {}}, status=400)
+        request.user.site_terms_accepted_at = timezone.now()
+        request.user.site_terms_version = SITE_TERMS_VERSION
+        request.user.save(update_fields=["site_terms_accepted_at", "site_terms_version"])
+        record_audit(
+            actor=request.user,
+            action="site_terms_accepted",
+            target=request.user,
+            request=request,
+            message=f"Accepted website terms for {SITE_TERMS_DOMAIN}",
+            metadata={"version": SITE_TERMS_VERSION, "domain": SITE_TERMS_DOMAIN},
+        )
+        return Response(
+            {
+                "detail": "Terms accepted.",
+                "user": SessionUserSerializer(request.user, context={"request": request}).data,
+            }
+        )
+
+
 class ChangePasswordView(APIView):
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={"request": request})

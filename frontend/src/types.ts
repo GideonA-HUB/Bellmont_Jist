@@ -12,6 +12,8 @@ export type SessionUser = {
   kyc_status: string;
   pin_set: boolean;
   profile_image: string;
+  site_terms_accepted: boolean;
+  site_terms_version: string;
 };
 
 export type ApiError = {

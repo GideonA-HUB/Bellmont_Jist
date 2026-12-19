@@ -40,9 +40,18 @@ class KYCRecord(models.Model):
         REJECTED = "rejected", "Rejected"
 
     profile = models.ForeignKey(CustomerProfile, on_delete=models.CASCADE, related_name="kyc_records")
+    legal_full_name = models.CharField(max_length=180, blank=True)
+    date_of_birth = models.DateField(null=True, blank=True)
+    nationality = models.CharField(max_length=80, blank=True)
+    occupation = models.CharField(max_length=120, blank=True)
+    residential_address = models.CharField(max_length=255, blank=True)
+    issuing_country = models.CharField(max_length=80, blank=True)
+    expiry_date = models.DateField(null=True, blank=True)
     document_type = models.CharField(max_length=32, choices=DocumentType.choices)
     document_number = models.CharField(max_length=255)
     document_image = models.FileField(upload_to="kyc/")
+    document_back = models.FileField(upload_to="kyc/", blank=True)
+    proof_of_address = models.FileField(upload_to="kyc/", blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     reviewer_notes = models.TextField(blank=True)
     reviewed_by = models.ForeignKey(

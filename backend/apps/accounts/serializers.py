@@ -162,6 +162,8 @@ class SessionUserSerializer(serializers.ModelSerializer):
     kyc_status = serializers.SerializerMethodField()
     pin_set = serializers.BooleanField(read_only=True)
     profile_image = serializers.SerializerMethodField()
+    site_terms_accepted = serializers.BooleanField(read_only=True)
+    site_terms_version = serializers.CharField(read_only=True)
 
     class Meta:
         model = User
@@ -179,6 +181,8 @@ class SessionUserSerializer(serializers.ModelSerializer):
             "kyc_status",
             "pin_set",
             "profile_image",
+            "site_terms_accepted",
+            "site_terms_version",
         ]
 
     def get_customer_number(self, obj):

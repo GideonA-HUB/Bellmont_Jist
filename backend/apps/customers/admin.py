@@ -3,21 +3,39 @@ from django.utils.html import format_html
 
 from apps.audit.services import record_audit
 from apps.customers.models import CustomerProfile, KYCRecord
-from apps.customers.views import review_kyc
+from apps.customers.views import file_url, review_kyc
+
+
+def preview_file(file_field, label):
+    url = file_url(file_field)
+    if not url:
+        return f"No {label}"
+    name = (getattr(file_field, "name", "") or url).lower()
+    if name.endswith(".pdf"):
+        return format_html('<a href="{}" target="_blank" rel="noopener">Open {} PDF</a>', url, label)
+    return format_html(
+        '<a href="{}" target="_blank" rel="noopener"><img src="{}" style="max-height:220px;max-width:100%" alt="{}" /></a>'
+        '<div><a href="{}" target="_blank" rel="noopener">Open original {}</a></div>',
+        url,
+        url,
+        label,
+        url,
+        label,
+    )
 
 
 @admin.register(CustomerProfile)
 class CustomerProfileAdmin(admin.ModelAdmin):
-    list_display = ("customer_number", "user", "kyc_status", "created_at")
+    list_display = ("customer_number", "user", "kyc_status", "image_preview", "created_at")
     list_filter = ("kyc_status",)
     search_fields = ("customer_number", "user__email", "user__first_name", "user__last_name")
     readonly_fields = ("customer_number", "created_at", "updated_at", "image_preview")
     actions = ["restrict_accounts", "restore_accounts"]
 
     def image_preview(self, obj):
-        if obj.profile_image:
-            return format_html('<img src="{}" style="max-height:80px" alt="Profile" />', obj.profile_image.url)
-        return "No image"
+        return preview_file(obj.profile_image, "profile image")
+
+    image_preview.short_description = "Profile image"
 
     @admin.action(description="Restrict selected customers")
     def restrict_accounts(self, request, queryset):
@@ -42,17 +60,56 @@ class CustomerProfileAdmin(admin.ModelAdmin):
 
 @admin.register(KYCRecord)
 class KYCRecordAdmin(admin.ModelAdmin):
-    list_display = ("profile", "document_type", "status", "created_at", "reviewed_at")
+    list_display = ("profile", "legal_full_name", "document_type", "status", "document_preview", "created_at", "reviewed_at")
     list_filter = ("status", "document_type")
-    search_fields = ("profile__customer_number", "profile__user__email")
-    readonly_fields = ("document_number", "document_preview", "created_at", "reviewed_at", "reviewed_by")
+    search_fields = ("profile__customer_number", "profile__user__email", "legal_full_name", "nationality")
+    readonly_fields = (
+        "document_number",
+        "document_preview",
+        "document_back_preview",
+        "proof_of_address_preview",
+        "created_at",
+        "reviewed_at",
+        "reviewed_by",
+    )
+    fields = (
+        "profile",
+        "legal_full_name",
+        "date_of_birth",
+        "nationality",
+        "occupation",
+        "residential_address",
+        "issuing_country",
+        "expiry_date",
+        "document_type",
+        "document_number",
+        "document_image",
+        "document_preview",
+        "document_back",
+        "document_back_preview",
+        "proof_of_address",
+        "proof_of_address_preview",
+        "status",
+        "reviewer_notes",
+        "reviewed_by",
+        "reviewed_at",
+        "created_at",
+    )
     actions = ["approve_kyc", "reject_kyc"]
     date_hierarchy = "created_at"
 
     def document_preview(self, obj):
-        if obj.document_image:
-            return format_html('<img src="{}" style="max-height:180px" alt="KYC document" />', obj.document_image.url)
-        return "No document"
+        return preview_file(obj.document_image, "KYC document")
+
+    def document_back_preview(self, obj):
+        return preview_file(obj.document_back, "document back")
+
+    def proof_of_address_preview(self, obj):
+        return preview_file(obj.proof_of_address, "proof of address")
+
+    document_preview.short_description = "Document preview"
+    document_back_preview.short_description = "Document back preview"
+    proof_of_address_preview.short_description = "Proof of address preview"
 
     @admin.action(description="Approve selected KYC records")
     def approve_kyc(self, request, queryset):

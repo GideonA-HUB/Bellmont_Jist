@@ -1,3 +1,4 @@
+from datetime import date
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
@@ -6,9 +7,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.audit.services import record_audit
 from apps.core.constants import resolve_timezone
 from apps.core.crypto import encrypt_text
-from apps.core.permissions import IsEmailVerified
 from apps.customers.models import KYCRecord
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
@@ -27,6 +28,47 @@ PROFILE_FIELDS = [
     "timezone",
 ]
 
+IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+DOCUMENT_TYPES = IMAGE_TYPES | {"application/pdf"}
+
+
+def file_url(file_field, request=None) -> str:
+    if not file_field:
+        return ""
+    try:
+        url = file_field.url
+    except ValueError:
+        return ""
+    if request and url.startswith("/"):
+        return request.build_absolute_uri(url)
+    return url
+
+
+def validate_upload(uploaded, *, field, allowed, max_bytes, label):
+    if uploaded is None:
+        raise ValidationError({field: f"Choose a {label} to upload."})
+    content_type = getattr(uploaded, "content_type", "") or ""
+    name = (getattr(uploaded, "name", "") or "").lower()
+    extension_ok = name.endswith((".jpg", ".jpeg", ".png", ".webp")) or (
+        "application/pdf" in allowed and name.endswith(".pdf")
+    )
+    if content_type not in allowed and not extension_ok:
+        raise ValidationError({field: f"Upload a supported {label} file."})
+    if uploaded.size > max_bytes:
+        limit = max_bytes // (1024 * 1024)
+        raise ValidationError({field: f"{label.capitalize()} must be {limit} MB or smaller."})
+    return uploaded
+
+
+def parse_optional_date(value, field):
+    text = str(value or "").strip()
+    if not text:
+        return None
+    try:
+        return date.fromisoformat(text)
+    except ValueError as exc:
+        raise ValidationError({field: "Enter a valid date."}) from exc
+
 
 class ProfileView(APIView):
     permission_classes = [IsAuthenticated]
@@ -34,11 +76,6 @@ class ProfileView(APIView):
     def get(self, request):
         user = request.user
         profile = user.profile
-        image = ""
-        if profile.profile_image:
-            image = profile.profile_image.url
-            if image.startswith("/"):
-                image = request.build_absolute_uri(image)
         return Response(
             {
                 "email": user.email,
@@ -57,7 +94,7 @@ class ProfileView(APIView):
                 "email_verified": user.email_verified,
                 "customer_number": profile.customer_number,
                 "kyc_status": profile.kyc_status,
-                "profile_image": image,
+                "profile_image": file_url(profile.profile_image, request),
                 "mfa_enabled": user.mfa_enabled,
                 "pin_set": user.pin_set,
                 "notify_transactions": profile.notify_transactions,
@@ -68,11 +105,16 @@ class ProfileView(APIView):
 
     def patch(self, request):
         user = request.user
-        sensitive = {"phone"}
-        if sensitive.intersection(request.data.keys()):
+        phone_changing = False
+        if "phone" in request.data and request.data.get("phone"):
+            from apps.accounts.serializers import normalize_phone
+
+            phone_changing = normalize_phone(str(request.data.get("phone"))) != (user.phone or "")
+        if phone_changing:
             password = request.data.get("password")
             if not password or not user.check_password(password):
                 raise ValidationError({"password": "Enter your password to change your phone number."})
+        changed = []
         for field in PROFILE_FIELDS:
             if field in request.data:
                 value = request.data.get(field)
@@ -91,8 +133,18 @@ class ProfileView(APIView):
                     if User.objects.exclude(pk=user.pk).filter(phone=phone).exists():
                         raise ValidationError({"phone": "That phone number is already in use."})
                     value = phone
+                if getattr(user, field) != value:
+                    changed.append(field)
                 setattr(user, field, value)
         user.save()
+        record_audit(
+            actor=user,
+            action="profile_updated",
+            target=user,
+            request=request,
+            message="Customer profile updated",
+            metadata={"fields": changed},
+        )
         return self.get(request)
 
 
@@ -104,9 +156,14 @@ class SettingsView(APIView):
 
     def patch(self, request):
         profile = request.user.profile
+        changed = []
         for field in ("notify_transactions", "notify_security", "notify_announcements"):
             if field in request.data:
-                setattr(profile, field, bool(request.data.get(field)))
+                value = request.data.get(field)
+                if isinstance(value, str):
+                    value = value.lower() in {"1", "true", "on", "yes"}
+                setattr(profile, field, bool(value))
+                changed.append(field)
         profile.save()
         if "timezone" in request.data:
             try:
@@ -115,25 +172,43 @@ class SettingsView(APIView):
                 raise ValidationError({"timezone": "Enter a valid IANA timezone."}) from exc
             request.user.timezone = request.data["timezone"]
             request.user.save(update_fields=["timezone"])
+            changed.append("timezone")
+        record_audit(
+            actor=request.user,
+            action="settings_updated",
+            target=request.user,
+            request=request,
+            message="Customer settings updated",
+            metadata={"fields": changed},
+        )
         return ProfileView().get(request)
 
 
 class ProfileImageView(APIView):
-    permission_classes = [IsAuthenticated, IsEmailVerified]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        uploaded = request.FILES.get("profile_image")
-        if uploaded is None:
-            raise ValidationError({"profile_image": "Choose an image to upload."})
-        if uploaded.size > 2 * 1024 * 1024:
-            raise ValidationError({"profile_image": "Image must be 2 MB or smaller."})
+        uploaded = validate_upload(
+            request.FILES.get("profile_image"),
+            field="profile_image",
+            allowed=IMAGE_TYPES,
+            max_bytes=2 * 1024 * 1024,
+            label="image",
+        )
         request.user.profile.profile_image = uploaded
         request.user.profile.save(update_fields=["profile_image", "updated_at"])
+        record_audit(
+            actor=request.user,
+            action="profile_image_uploaded",
+            target=request.user.profile,
+            request=request,
+            message="Profile image uploaded",
+        )
         return ProfileView().get(request)
 
 
 class KycSubmitView(APIView):
-    permission_classes = [IsAuthenticated, IsEmailVerified]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         records = request.user.profile.kyc_records.all()
@@ -143,9 +218,19 @@ class KycSubmitView(APIView):
                 "records": [
                     {
                         "id": item.id,
+                        "legal_full_name": item.legal_full_name,
+                        "date_of_birth": item.date_of_birth.isoformat() if item.date_of_birth else "",
+                        "nationality": item.nationality,
+                        "occupation": item.occupation,
+                        "residential_address": item.residential_address,
+                        "issuing_country": item.issuing_country,
+                        "expiry_date": item.expiry_date.isoformat() if item.expiry_date else "",
                         "document_type": item.document_type,
                         "status": item.status,
                         "reviewer_notes": item.reviewer_notes,
+                        "document_url": file_url(item.document_image, request),
+                        "document_back_url": file_url(item.document_back, request),
+                        "proof_of_address_url": file_url(item.proof_of_address, request),
                         "created_at": item.created_at.isoformat(),
                     }
                     for item in records
@@ -161,13 +246,27 @@ class KycSubmitView(APIView):
             raise ValidationError({"document_type": "Choose a document type."})
         if not number or image is None:
             raise ValidationError({"detail": "Document number and image are required."})
-        if image.size > 4 * 1024 * 1024:
-            raise ValidationError({"document_image": "Document image must be 4 MB or smaller."})
+        validate_upload(image, field="document_image", allowed=DOCUMENT_TYPES, max_bytes=4 * 1024 * 1024, label="document")
+        back = request.FILES.get("document_back")
+        proof = request.FILES.get("proof_of_address")
+        if back:
+            validate_upload(back, field="document_back", allowed=DOCUMENT_TYPES, max_bytes=4 * 1024 * 1024, label="document")
+        if proof:
+            validate_upload(proof, field="proof_of_address", allowed=DOCUMENT_TYPES, max_bytes=4 * 1024 * 1024, label="document")
         record = KYCRecord.objects.create(
             profile=request.user.profile,
+            legal_full_name=str(request.data.get("legal_full_name") or "").strip(),
+            date_of_birth=parse_optional_date(request.data.get("date_of_birth"), "date_of_birth"),
+            nationality=str(request.data.get("nationality") or "").strip(),
+            occupation=str(request.data.get("occupation") or "").strip(),
+            residential_address=str(request.data.get("residential_address") or "").strip(),
+            issuing_country=str(request.data.get("issuing_country") or "").strip(),
+            expiry_date=parse_optional_date(request.data.get("expiry_date"), "expiry_date"),
             document_type=document_type,
             document_number=encrypt_text(number),
             document_image=image,
+            document_back=back or "",
+            proof_of_address=proof or "",
         )
         profile = request.user.profile
         if profile.kyc_status != profile.KycStatus.VERIFIED:
@@ -178,6 +277,14 @@ class KycSubmitView(APIView):
             title="Identity documents submitted",
             body="Your KYC documents are pending review.",
             category=Notification.Category.ACCOUNT,
+        )
+        record_audit(
+            actor=request.user,
+            action="kyc_submitted",
+            target=record,
+            request=request,
+            message="Identity documents submitted",
+            metadata={"document_type": document_type, "record_id": record.id},
         )
         return Response({"id": record.id, "status": record.status, "kyc_status": profile.kyc_status}, status=201)
 

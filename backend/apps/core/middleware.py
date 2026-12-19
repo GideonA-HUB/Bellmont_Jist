@@ -17,6 +17,47 @@ class RequestLogMiddleware:
         return response
 
 
+class SiteTermsAPIMiddleware:
+    EXEMPT_PREFIXES = (
+        "/api/v1/auth/",
+        "/api/v1/health/",
+        "/api/v1/site-assets/",
+        "/api/v1/content/",
+        "/api/v1/reference/",
+        "/api/schema/",
+        "/api/docs/",
+        "/api/redoc/",
+    )
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        path = request.path
+        if path.startswith("/api/v1/") and not path.startswith(self.EXEMPT_PREFIXES):
+            header = request.META.get("HTTP_AUTHORIZATION", "")
+            if header.startswith("Bearer "):
+                from django.http import JsonResponse
+                from rest_framework_simplejwt.authentication import JWTAuthentication
+                from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+
+                try:
+                    authenticated = JWTAuthentication().authenticate(request)
+                except (InvalidToken, TokenError, Exception):
+                    authenticated = None
+                if authenticated:
+                    user, _token = authenticated
+                    if not user.site_terms_accepted:
+                        return JsonResponse(
+                            {
+                                "detail": "Accept the website terms for bellmonttrustbank.com before using online banking.",
+                                "errors": {},
+                            },
+                            status=403,
+                        )
+        return self.get_response(request)
+
+
 class SecurityHeadersMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response

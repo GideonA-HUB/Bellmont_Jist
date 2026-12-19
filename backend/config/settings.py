@@ -90,6 +90,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.RequestLogMiddleware",
+    "apps.core.middleware.SiteTermsAPIMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
 ]
 

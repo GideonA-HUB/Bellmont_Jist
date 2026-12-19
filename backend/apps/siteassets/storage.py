@@ -51,6 +51,8 @@ class ConfiguredMediaStorage(Storage):
         return self._impl._save(name, content)
 
     def url(self, name):
+        if name and (str(name).startswith("http://") or str(name).startswith("https://")):
+            return name
         return self._impl.url(name)
 
     def exists(self, name):
