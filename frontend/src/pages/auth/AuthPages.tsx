@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import api, { apiErrors, apiMessage } from "../../api/client";
 import AuthShell from "../../components/auth/AuthShell";
 import BrandLogo from "../../components/common/BrandLogo";
@@ -13,8 +13,6 @@ const REGISTER_STEPS: Record<number, string[]> = {
   2: ["country", "address_line1", "address_line2", "city", "state", "postal_code", "currency", "timezone"],
   3: ["password", "password_confirm", "transaction_pin", "terms_accepted"],
 };
-
-const US_PHONE_EXAMPLE = "+12025550148";
 
 function normalizePhone(value: string) {
   const compact = value.trim().replace(/[\s().-]/g, "");
@@ -60,6 +58,8 @@ export function LoginPage() {
   usePageMeta("Login", "Sign in to Bellmont Trust Bank online banking.");
   const login = useAuth((state) => state.login);
   const navigate = useNavigate();
+  const location = useLocation();
+  const registeredEmail = typeof location.state === "object" && location.state && "email" in location.state ? String(location.state.email || "") : "";
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [mfa, setMfa] = useState(false);
@@ -99,7 +99,7 @@ export function LoginPage() {
       <h2>Online banking login</h2>
       <p className="muted">Use the email and password on your Bellmont account. We will never ask for your password by phone or email.</p>
       <form className="auth-form" onSubmit={onSubmit}>
-        <TextInput label="Email" name="email" type="email" required autoComplete="username" />
+        <TextInput label="Email" name="email" type="email" required autoComplete="username" defaultValue={registeredEmail} />
         <PasswordInput label="Password" name="password" required autoComplete="current-password" />
         {mfa ? <TextInput label="Authenticator code" name="otp" inputMode="numeric" autoComplete="one-time-code" /> : null}
         <label className="auth-check"><input type="checkbox" name="remember_me" /> Remember me</label>
@@ -207,11 +207,12 @@ export function VerifyEmailPage() {
 
 export function RegisterPage() {
   usePageMeta("Open an Account", "Register for Bellmont Trust Bank.");
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState<Record<string, string[] | string>>({});
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const [values, setValues] = useState<Record<string, string>>({ currency: "USD", country: "United States" });
+  const [values, setValues] = useState<Record<string, string>>({ currency: "USD" });
 
   function update(name: string, value: string) {
     setValues((current) => ({ ...current, [name]: value }));
@@ -222,7 +223,7 @@ export function RegisterPage() {
     if (current === 1) {
       const phone = normalizePhone(values.phone || "");
       if (!isUsPhone(phone)) {
-        nextErrors.phone = `Enter a US phone number, for example ${US_PHONE_EXAMPLE}.`;
+        nextErrors.phone = "Enter a valid US phone number.";
       }
       if (!values.date_of_birth || !isAdult(values.date_of_birth)) {
         nextErrors.date_of_birth = "You must be at least 18 years old to open an account.";
@@ -262,13 +263,13 @@ export function RegisterPage() {
     setErrors({});
     setStatus("");
     try {
-      const response = await api.post("/api/v1/auth/register/", {
+      await api.post("/api/v1/auth/register/", {
         ...values,
         phone: normalizePhone(values.phone || ""),
         terms_accepted: values.terms_accepted === "on",
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
-      setStatus(response.data.detail);
+      navigate("/login", { replace: true, state: { email: values.email || "" } });
     } catch (error) {
       const nextErrors = apiErrors(error);
       setErrors(nextErrors);
@@ -310,18 +311,17 @@ export function RegisterPage() {
             <TextInput label="Last name" name="last_name" required value={values.last_name || ""} onChange={(e) => update("last_name", e.target.value)} error={fieldError("last_name")} />
             <TextInput label="Email" name="email" type="email" required value={values.email || ""} onChange={(e) => update("email", e.target.value)} error={fieldError("email")} />
             <TextInput label="Phone" name="phone" placeholder="+12025550148" required value={values.phone || ""} onChange={(e) => update("phone", e.target.value)} error={fieldError("phone")} />
-            <p className="muted auth-hint">Use a US phone number, for example +12025550148.</p>
             <TextInput label="Date of birth" name="date_of_birth" type="date" required value={values.date_of_birth || ""} onChange={(e) => update("date_of_birth", e.target.value)} error={fieldError("date_of_birth")} />
           </>
         ) : null}
         {step === 2 ? (
           <>
-            <TextInput label="Country of residence" name="country" placeholder="United States" required value={values.country || ""} onChange={(e) => update("country", e.target.value)} error={fieldError("country")} />
+            <TextInput label="Country of residence" name="country" required value={values.country || ""} onChange={(e) => update("country", e.target.value)} error={fieldError("country")} />
             <TextInput label="Residential address" name="address_line1" required value={values.address_line1 || ""} onChange={(e) => update("address_line1", e.target.value)} error={fieldError("address_line1")} />
             <TextInput label="Address line 2" name="address_line2" value={values.address_line2 || ""} onChange={(e) => update("address_line2", e.target.value)} />
-            <TextInput label="City" name="city" placeholder="Washington" required value={values.city || ""} onChange={(e) => update("city", e.target.value)} error={fieldError("city")} />
-            <TextInput label="State" name="state" placeholder="DC" value={values.state || ""} onChange={(e) => update("state", e.target.value)} />
-            <TextInput label="Postal code" name="postal_code" placeholder="20001" value={values.postal_code || ""} onChange={(e) => update("postal_code", e.target.value)} />
+            <TextInput label="City" name="city" required value={values.city || ""} onChange={(e) => update("city", e.target.value)} error={fieldError("city")} />
+            <TextInput label="State" name="state" value={values.state || ""} onChange={(e) => update("state", e.target.value)} />
+            <TextInput label="Postal code" name="postal_code" value={values.postal_code || ""} onChange={(e) => update("postal_code", e.target.value)} />
             <label className="field">Currency
               <select name="currency" value={values.currency || "USD"} onChange={(e) => update("currency", e.target.value)}>
                 <option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option>
@@ -340,7 +340,7 @@ export function RegisterPage() {
             {fieldError("terms_accepted") ? <span className="error">{fieldError("terms_accepted")}</span> : null}
           </>
         ) : null}
-        {status ? <p className={status.startsWith("Account created") ? "notice success" : "notice auth-status"} role="alert">{status}</p> : null}
+        {status ? <p className="notice auth-status" role="alert">{status}</p> : null}
         {flattenErrors(errors).length > 1 ? (
           <ul className="auth-error-list">
             {flattenErrors(errors).map((message) => <li key={message}>{message}</li>)}

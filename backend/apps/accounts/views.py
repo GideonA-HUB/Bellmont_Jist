@@ -96,7 +96,7 @@ class RegisterView(APIView):
         record_audit(actor=user, action="register", target=user, request=request, message="Customer registered")
         return Response(
             {
-                "detail": "Account created. Check your email to verify your address, then sign in.",
+                "detail": "Account created.",
                 "email": user.email,
             },
             status=status.HTTP_201_CREATED,
