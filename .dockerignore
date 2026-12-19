@@ -1,0 +1,17 @@
+.git
+.github
+**/.venv
+**/__pycache__
+**/*.pyc
+**/node_modules
+**/dist
+**/.pytest_cache
+backend/dev.sqlite3
+backend/media
+backend/staticfiles
+backend/frontend_dist
+frontend/dist
+.env
+*.log
+README.md
+docker-compose.yml

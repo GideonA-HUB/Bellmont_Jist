@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  #header { background: #073B65; }
+  #branding h1, #branding h1 a:link, #branding h1 a:visited { color: #fff; }
+  div.breadcrumbs { background: #087FC1; }
+  a:link, a:visited { color: #087FC1; }
+  .button, input[type=submit], input[type=button], .submit-row input, a.button { background: #087FC1; }
+  .module h2, .module caption, .inline-group h2 { background: #073B65; }
+</style>
+{% endblock %}

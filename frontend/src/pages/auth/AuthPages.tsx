@@ -1,0 +1,225 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import api, { apiErrors, apiMessage } from "../../api/client";
+import BrandLogo from "../../components/common/BrandLogo";
+import SnakeLoader from "../../components/common/SnakeLoader";
+import { PasswordInput, TextInput } from "../../components/forms/Fields";
+import { usePageMeta } from "../../hooks/usePageMeta";
+import { useAuth } from "../../stores/auth";
+
+export function LoginPage() {
+  usePageMeta("Login", "Sign in to Bellmont Trust Bank online banking.");
+  const login = useAuth((state) => state.login);
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [mfa, setMfa] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setError("");
+    try {
+      await login({
+        email: String(form.get("email")),
+        password: String(form.get("password")),
+        remember_me: form.get("remember_me") === "on",
+        otp: String(form.get("otp") || ""),
+      });
+      navigate("/app");
+    } catch (err) {
+      const message = apiMessage(err);
+      setError(message);
+      if (message.toLowerCase().includes("authenticator")) setMfa(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="auth-shell">
+      <aside className="auth-art">
+        <BrandLogo variant="light" />
+        <div>
+          <h1>Welcome back.</h1>
+          <p>Sign in to review balances, move money, and manage your Bellmont account.</p>
+        </div>
+      </aside>
+      <section className="auth-card">
+        <BrandLogo />
+        <h2>Online banking login</h2>
+        <form className="auth-form" onSubmit={onSubmit}>
+          <TextInput label="Email" name="email" type="email" required autoComplete="username" />
+          <PasswordInput label="Password" name="password" required autoComplete="current-password" />
+          {mfa ? <TextInput label="Authenticator code" name="otp" inputMode="numeric" /> : null}
+          <label><input type="checkbox" name="remember_me" /> Remember me</label>
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn btn-primary" disabled={busy} type="submit">{busy ? <SnakeLoader size="button" /> : "Login"}</button>
+          <Link to="/forgot-password">Forgot password</Link>
+          <Link to="/register">Open an account</Link>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+export function ForgotPasswordPage() {
+  usePageMeta("Forgot password", "Reset your Bellmont Trust Bank password.");
+  const [status, setStatus] = useState("");
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = new FormData(event.currentTarget).get("email");
+    const response = await api.post("/api/v1/auth/forgot-password/", { email });
+    setStatus(response.data.detail);
+  }
+  return (
+    <section className="section">
+      <h1>Forgot password</h1>
+      <form className="card auth-form" style={{ padding: 22 }} onSubmit={onSubmit}>
+        <TextInput label="Email" name="email" type="email" required />
+        <button className="btn btn-primary" type="submit">Send reset link</button>
+        {status ? <p>{status}</p> : null}
+      </form>
+    </section>
+  );
+}
+
+export function ResetPasswordPage() {
+  usePageMeta("Reset password", "Choose a new Bellmont Trust Bank password.");
+  const [status, setStatus] = useState("");
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const token = new URLSearchParams(window.location.search).get("token");
+    try {
+      const response = await api.post("/api/v1/auth/reset-password/", {
+        token,
+        password: form.get("password"),
+        password_confirm: form.get("password_confirm"),
+      });
+      setStatus(response.data.detail);
+    } catch (error) {
+      setStatus(apiMessage(error));
+    }
+  }
+  return (
+    <section className="section">
+      <h1>Reset password</h1>
+      <form className="card auth-form" style={{ padding: 22 }} onSubmit={onSubmit}>
+        <PasswordInput label="New password" name="password" required />
+        <PasswordInput label="Confirm password" name="password_confirm" required />
+        <button className="btn btn-primary" type="submit">Update password</button>
+        {status ? <p>{status}</p> : null}
+      </form>
+    </section>
+  );
+}
+
+export function VerifyEmailPage() {
+  usePageMeta("Verify email", "Confirm your Bellmont Trust Bank email address.");
+  const [status, setStatus] = useState("Confirming your email…");
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get("token");
+    api.post("/api/v1/auth/verify-email/", { token }).then((response) => setStatus(response.data.detail)).catch((error) => setStatus(apiMessage(error)));
+  }, []);
+  return <section className="section"><h1>Email verification</h1><p>{status}</p><Link to="/login">Continue to login</Link></section>;
+}
+
+export function RegisterPage() {
+  usePageMeta("Open an Account", "Register for Bellmont Trust Bank.");
+  const [step, setStep] = useState(1);
+  const [errors, setErrors] = useState<Record<string, string[] | string>>({});
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [values, setValues] = useState<Record<string, string>>({ currency: "USD" });
+
+  function update(name: string, value: string) {
+    setValues((current) => ({ ...current, [name]: value }));
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step < 3) {
+      setStep(step + 1);
+      return;
+    }
+    setBusy(true);
+    setErrors({});
+    try {
+      const response = await api.post("/api/v1/auth/register/", {
+        ...values,
+        terms_accepted: values.terms_accepted === "on",
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      });
+      setStatus(response.data.detail);
+    } catch (error) {
+      setErrors(apiErrors(error));
+      setStatus(apiMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const fieldError = (name: string) => {
+    const value = errors[name];
+    return Array.isArray(value) ? value[0] : value;
+  };
+
+  return (
+    <div className="auth-shell">
+      <aside className="auth-art">
+        <BrandLogo variant="light" />
+        <div>
+          <h1>Open an account.</h1>
+          <p>A few careful steps, then email verification and identity review.</p>
+        </div>
+      </aside>
+      <section className="auth-card">
+        <h2>Create your Bellmont account</h2>
+        <div className="steps"><span className={step >= 1 ? "on" : ""} /><span className={step >= 2 ? "on" : ""} /><span className={step >= 3 ? "on" : ""} /></div>
+        <form className="auth-form" onSubmit={onSubmit}>
+          {step === 1 ? (
+            <>
+              <TextInput label="First name" name="first_name" required value={values.first_name || ""} onChange={(e) => update("first_name", e.target.value)} error={fieldError("first_name")} />
+              <TextInput label="Middle name" name="middle_name" value={values.middle_name || ""} onChange={(e) => update("middle_name", e.target.value)} error={fieldError("middle_name")} />
+              <TextInput label="Last name" name="last_name" required value={values.last_name || ""} onChange={(e) => update("last_name", e.target.value)} error={fieldError("last_name")} />
+              <TextInput label="Email" name="email" type="email" required value={values.email || ""} onChange={(e) => update("email", e.target.value)} error={fieldError("email")} />
+              <TextInput label="Phone" name="phone" placeholder="+2348012345678" required value={values.phone || ""} onChange={(e) => update("phone", e.target.value)} error={fieldError("phone")} />
+              <TextInput label="Date of birth" name="date_of_birth" type="date" required value={values.date_of_birth || ""} onChange={(e) => update("date_of_birth", e.target.value)} error={fieldError("date_of_birth")} />
+            </>
+          ) : null}
+          {step === 2 ? (
+            <>
+              <TextInput label="Country of residence" name="country" required value={values.country || ""} onChange={(e) => update("country", e.target.value)} error={fieldError("country")} />
+              <TextInput label="Residential address" name="address_line1" required value={values.address_line1 || ""} onChange={(e) => update("address_line1", e.target.value)} error={fieldError("address_line1")} />
+              <TextInput label="Address line 2" name="address_line2" value={values.address_line2 || ""} onChange={(e) => update("address_line2", e.target.value)} />
+              <TextInput label="City" name="city" required value={values.city || ""} onChange={(e) => update("city", e.target.value)} error={fieldError("city")} />
+              <TextInput label="State" name="state" value={values.state || ""} onChange={(e) => update("state", e.target.value)} />
+              <TextInput label="Postal code" name="postal_code" value={values.postal_code || ""} onChange={(e) => update("postal_code", e.target.value)} />
+              <label className="field">Currency
+                <select name="currency" value={values.currency || "USD"} onChange={(e) => update("currency", e.target.value)}>
+                  <option>USD</option><option>EUR</option><option>GBP</option><option>NGN</option><option>CAD</option><option>AUD</option>
+                </select>
+              </label>
+            </>
+          ) : null}
+          {step === 3 ? (
+            <>
+              <PasswordInput label="Password" name="password" required value={values.password || ""} onChange={(e) => update("password", e.target.value)} error={fieldError("password")} />
+              <PasswordInput label="Confirm password" name="password_confirm" required value={values.password_confirm || ""} onChange={(e) => update("password_confirm", e.target.value)} error={fieldError("password_confirm")} />
+              <TextInput label="Transaction PIN" name="transaction_pin" inputMode="numeric" maxLength={4} required value={values.transaction_pin || ""} onChange={(e) => update("transaction_pin", e.target.value)} error={fieldError("transaction_pin")} />
+              <label><input type="checkbox" name="terms_accepted" checked={values.terms_accepted === "on"} onChange={(e) => update("terms_accepted", e.target.checked ? "on" : "")} required /> I agree to the terms and confirm I am at least 18.</label>
+            </>
+          ) : null}
+          {status ? <p>{status}</p> : null}
+          <div style={{ display: "flex", gap: 8 }}>
+            {step > 1 ? <button className="btn btn-ghost" type="button" onClick={() => setStep(step - 1)}>Back</button> : null}
+            <button className="btn btn-primary" disabled={busy} type="submit">{busy ? <SnakeLoader /> : step < 3 ? "Continue" : "Create account"}</button>
+          </div>
+          <Link to="/login">Already have an account?</Link>
+        </form>
+      </section>
+    </div>
+  );
+}

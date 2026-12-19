@@ -1,0 +1,8 @@
+{
+  "name": "bellmont-trust-bank",
+  "private": true,
+  "description": "Railway project configuration for Bellmont Trust Bank",
+  "devDependencies": {
+    "railway": "^3.12.0"
+  }
+}
