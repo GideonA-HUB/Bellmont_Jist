@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import ScrollButtons from "./components/common/ScrollButtons";
 import SnakeLoader from "./components/common/SnakeLoader";
 import AppLayout from "./layouts/AppLayout";
 import PublicLayout from "./layouts/PublicLayout";
@@ -41,6 +42,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ScrollButtons />
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
