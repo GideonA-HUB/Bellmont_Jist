@@ -206,6 +206,7 @@ REST_FRAMEWORK = {
         "anon": "60/min",
         "user": "300/min",
         "auth": "1000/min" if UNDER_TEST else "10/min",
+        "contact": "1000/min" if UNDER_TEST else "20/min",
         "financial": "1000/min" if UNDER_TEST else "30/min",
     },
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",

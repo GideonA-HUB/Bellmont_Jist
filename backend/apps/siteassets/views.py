@@ -58,7 +58,7 @@ class ContentView(APIView):
 
 
 class ContactThrottle(AnonRateThrottle):
-    scope = "auth"
+    scope = "contact"
 
 
 class ContactCreateView(APIView):
