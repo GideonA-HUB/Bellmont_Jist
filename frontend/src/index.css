@@ -411,6 +411,9 @@ img { max-width: 100%; }
 .auth-form { display: grid; gap: 14px; max-width: 460px; }
 .auth-form-card .auth-form { max-width: none; }
 .auth-check { display: flex; align-items: center; gap: 8px; color: var(--btb-navy); font-weight: 600; }
+.auth-hint { margin: -6px 0 0; font-size: 0.82rem; }
+.auth-status { margin: 0; }
+.auth-error-list { margin: 0; padding-left: 18px; color: var(--btb-red); display: grid; gap: 4px; }
 .auth-links, .auth-actions { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .auth-links a, .auth-form > a { color: var(--btb-blue); font-weight: 700; }
 .steps { display: flex; gap: 8px; margin: 8px 0; }

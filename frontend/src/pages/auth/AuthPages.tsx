@@ -8,6 +8,54 @@ import { PasswordInput, TextInput } from "../../components/forms/Fields";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useAuth } from "../../stores/auth";
 
+const REGISTER_STEPS: Record<number, string[]> = {
+  1: ["first_name", "middle_name", "last_name", "email", "phone", "date_of_birth"],
+  2: ["country", "address_line1", "address_line2", "city", "state", "postal_code", "currency", "timezone"],
+  3: ["password", "password_confirm", "transaction_pin", "terms_accepted"],
+};
+
+const US_PHONE_EXAMPLE = "+12025550148";
+
+function normalizePhone(value: string) {
+  const compact = value.trim().replace(/[\s().-]/g, "");
+  if (/^\d{10}$/.test(compact)) return `+1${compact}`;
+  if (/^1\d{10}$/.test(compact)) return `+${compact}`;
+  return compact;
+}
+
+function isUsPhone(value: string) {
+  return /^\+1\d{10}$/.test(value);
+}
+
+function isAdult(value: string) {
+  const born = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(born.getTime())) return false;
+  const today = new Date();
+  let age = today.getFullYear() - born.getFullYear();
+  const monthDelta = today.getMonth() - born.getMonth();
+  if (monthDelta < 0 || (monthDelta === 0 && today.getDate() < born.getDate())) age -= 1;
+  return age >= 18;
+}
+
+function passwordProblem(value: string) {
+  if (value.length < 10) return "Use at least 10 characters.";
+  if (!/[A-Z]/.test(value) || !/[a-z]/.test(value) || !/\d/.test(value) || !/[^A-Za-z0-9]/.test(value)) {
+    return "Password must include an uppercase letter, a lowercase letter, a number, and a symbol.";
+  }
+  return "";
+}
+
+function flattenErrors(errors: Record<string, string[] | string>) {
+  return Object.values(errors).flatMap((value) => (Array.isArray(value) ? value : [value])).filter(Boolean);
+}
+
+function stepForErrors(errors: Record<string, string[] | string>) {
+  for (const step of [1, 2, 3]) {
+    if (REGISTER_STEPS[step].some((field) => errors[field])) return step;
+  }
+  return 3;
+}
+
 export function LoginPage() {
   usePageMeta("Login", "Sign in to Bellmont Trust Bank online banking.");
   const login = useAuth((state) => state.login);
@@ -163,30 +211,70 @@ export function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string[] | string>>({});
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const [values, setValues] = useState<Record<string, string>>({ currency: "USD" });
+  const [values, setValues] = useState<Record<string, string>>({ currency: "USD", country: "United States" });
 
   function update(name: string, value: string) {
     setValues((current) => ({ ...current, [name]: value }));
   }
 
+  function validateStep(current: number) {
+    const nextErrors: Record<string, string> = {};
+    if (current === 1) {
+      const phone = normalizePhone(values.phone || "");
+      if (!isUsPhone(phone)) {
+        nextErrors.phone = `Enter a US phone number, for example ${US_PHONE_EXAMPLE}.`;
+      }
+      if (!values.date_of_birth || !isAdult(values.date_of_birth)) {
+        nextErrors.date_of_birth = "You must be at least 18 years old to open an account.";
+      }
+    }
+    if (current === 3) {
+      const passwordIssue = passwordProblem(values.password || "");
+      if (passwordIssue) nextErrors.password = passwordIssue;
+      if ((values.password || "") !== (values.password_confirm || "")) {
+        nextErrors.password_confirm = "Passwords do not match.";
+      }
+      const pin = values.transaction_pin || "";
+      if (!/^\d{4}$/.test(pin)) nextErrors.transaction_pin = "Transaction PIN must be exactly 4 digits.";
+      else if (["0000", "1111", "1234", "4321"].includes(pin)) {
+        nextErrors.transaction_pin = "Choose a less predictable transaction PIN.";
+      }
+      if (values.terms_accepted !== "on") nextErrors.terms_accepted = "You must accept the terms to open an account.";
+    }
+    return nextErrors;
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const stepErrors = validateStep(step);
+    if (Object.keys(stepErrors).length) {
+      setErrors(stepErrors);
+      setStatus(flattenErrors(stepErrors)[0] || "Please correct the highlighted fields.");
+      return;
+    }
     if (step < 3) {
+      setErrors({});
+      setStatus("");
       setStep(step + 1);
       return;
     }
     setBusy(true);
     setErrors({});
+    setStatus("");
     try {
       const response = await api.post("/api/v1/auth/register/", {
         ...values,
+        phone: normalizePhone(values.phone || ""),
         terms_accepted: values.terms_accepted === "on",
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
       setStatus(response.data.detail);
     } catch (error) {
-      setErrors(apiErrors(error));
-      setStatus(apiMessage(error));
+      const nextErrors = apiErrors(error);
+      setErrors(nextErrors);
+      const messages = flattenErrors(nextErrors);
+      setStatus(messages[0] || apiMessage(error));
+      setStep(stepForErrors(nextErrors));
     } finally {
       setBusy(false);
     }
@@ -221,21 +309,22 @@ export function RegisterPage() {
             <TextInput label="Middle name" name="middle_name" value={values.middle_name || ""} onChange={(e) => update("middle_name", e.target.value)} error={fieldError("middle_name")} />
             <TextInput label="Last name" name="last_name" required value={values.last_name || ""} onChange={(e) => update("last_name", e.target.value)} error={fieldError("last_name")} />
             <TextInput label="Email" name="email" type="email" required value={values.email || ""} onChange={(e) => update("email", e.target.value)} error={fieldError("email")} />
-            <TextInput label="Phone" name="phone" placeholder="+2348012345678" required value={values.phone || ""} onChange={(e) => update("phone", e.target.value)} error={fieldError("phone")} />
+            <TextInput label="Phone" name="phone" placeholder="+12025550148" required value={values.phone || ""} onChange={(e) => update("phone", e.target.value)} error={fieldError("phone")} />
+            <p className="muted auth-hint">Use a US phone number, for example +12025550148.</p>
             <TextInput label="Date of birth" name="date_of_birth" type="date" required value={values.date_of_birth || ""} onChange={(e) => update("date_of_birth", e.target.value)} error={fieldError("date_of_birth")} />
           </>
         ) : null}
         {step === 2 ? (
           <>
-            <TextInput label="Country of residence" name="country" required value={values.country || ""} onChange={(e) => update("country", e.target.value)} error={fieldError("country")} />
+            <TextInput label="Country of residence" name="country" placeholder="United States" required value={values.country || ""} onChange={(e) => update("country", e.target.value)} error={fieldError("country")} />
             <TextInput label="Residential address" name="address_line1" required value={values.address_line1 || ""} onChange={(e) => update("address_line1", e.target.value)} error={fieldError("address_line1")} />
             <TextInput label="Address line 2" name="address_line2" value={values.address_line2 || ""} onChange={(e) => update("address_line2", e.target.value)} />
-            <TextInput label="City" name="city" required value={values.city || ""} onChange={(e) => update("city", e.target.value)} error={fieldError("city")} />
-            <TextInput label="State" name="state" value={values.state || ""} onChange={(e) => update("state", e.target.value)} />
-            <TextInput label="Postal code" name="postal_code" value={values.postal_code || ""} onChange={(e) => update("postal_code", e.target.value)} />
+            <TextInput label="City" name="city" placeholder="Washington" required value={values.city || ""} onChange={(e) => update("city", e.target.value)} error={fieldError("city")} />
+            <TextInput label="State" name="state" placeholder="DC" value={values.state || ""} onChange={(e) => update("state", e.target.value)} />
+            <TextInput label="Postal code" name="postal_code" placeholder="20001" value={values.postal_code || ""} onChange={(e) => update("postal_code", e.target.value)} />
             <label className="field">Currency
               <select name="currency" value={values.currency || "USD"} onChange={(e) => update("currency", e.target.value)}>
-                <option>USD</option><option>EUR</option><option>GBP</option><option>NGN</option><option>CAD</option><option>AUD</option>
+                <option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option>
               </select>
             </label>
           </>
@@ -243,12 +332,20 @@ export function RegisterPage() {
         {step === 3 ? (
           <>
             <PasswordInput label="Password" name="password" required value={values.password || ""} onChange={(e) => update("password", e.target.value)} error={fieldError("password")} />
+            <p className="muted auth-hint">Use at least 10 characters with upper case, lower case, a number, and a symbol.</p>
             <PasswordInput label="Confirm password" name="password_confirm" required value={values.password_confirm || ""} onChange={(e) => update("password_confirm", e.target.value)} error={fieldError("password_confirm")} />
             <TextInput label="Transaction PIN" name="transaction_pin" inputMode="numeric" maxLength={4} required value={values.transaction_pin || ""} onChange={(e) => update("transaction_pin", e.target.value)} error={fieldError("transaction_pin")} />
+            <p className="muted auth-hint">Choose a 4-digit PIN that is not a simple sequence.</p>
             <label className="auth-check"><input type="checkbox" name="terms_accepted" checked={values.terms_accepted === "on"} onChange={(e) => update("terms_accepted", e.target.checked ? "on" : "")} required /> I agree to the terms and confirm I am at least 18.</label>
+            {fieldError("terms_accepted") ? <span className="error">{fieldError("terms_accepted")}</span> : null}
           </>
         ) : null}
-        {status ? <p>{status}</p> : null}
+        {status ? <p className={status.startsWith("Account created") ? "notice success" : "notice auth-status"} role="alert">{status}</p> : null}
+        {flattenErrors(errors).length > 1 ? (
+          <ul className="auth-error-list">
+            {flattenErrors(errors).map((message) => <li key={message}>{message}</li>)}
+          </ul>
+        ) : null}
         <div className="auth-actions">
           {step > 1 ? <button className="btn btn-ghost" type="button" onClick={() => setStep(step - 1)}>Back</button> : null}
           <button className="btn btn-primary" disabled={busy} type="submit">{busy ? <SnakeLoader size="button" /> : step < 3 ? "Continue" : "Create account"}</button>

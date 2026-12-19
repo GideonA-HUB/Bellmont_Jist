@@ -9,7 +9,6 @@ CURRENCIES = [
     ("USD", "US Dollar"),
     ("EUR", "Euro"),
     ("GBP", "British Pound"),
-    ("NGN", "Nigerian Naira"),
     ("CAD", "Canadian Dollar"),
     ("AUD", "Australian Dollar"),
 ]
@@ -20,7 +19,6 @@ DEFAULT_TRANSACTION_LIMITS = {
     "USD": Decimal("5000.00"),
     "EUR": Decimal("5000.00"),
     "GBP": Decimal("4000.00"),
-    "NGN": Decimal("2000000.00"),
     "CAD": Decimal("5000.00"),
     "AUD": Decimal("5000.00"),
 }

@@ -75,7 +75,6 @@ FEES = {
     "USD": {"local_transfer": Decimal("0.50"), "international_transfer": Decimal("15.00")},
     "EUR": {"local_transfer": Decimal("0.50"), "international_transfer": Decimal("15.00")},
     "GBP": {"local_transfer": Decimal("0.40"), "international_transfer": Decimal("12.00")},
-    "NGN": {"local_transfer": Decimal("25.00"), "international_transfer": Decimal("5000.00")},
     "CAD": {"local_transfer": Decimal("0.50"), "international_transfer": Decimal("15.00")},
     "AUD": {"local_transfer": Decimal("0.50"), "international_transfer": Decimal("15.00")},
 }

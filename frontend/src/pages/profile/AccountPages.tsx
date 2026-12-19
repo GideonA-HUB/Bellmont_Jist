@@ -47,7 +47,7 @@ export function SettingsPage() {
         <h1>Profile and settings</h1>
         <TextInput label="First name" name="first_name" defaultValue={String(profile.first_name || "")} />
         <TextInput label="Last name" name="last_name" defaultValue={String(profile.last_name || "")} />
-        <TextInput label="Phone" name="phone" defaultValue={String(profile.phone || "")} />
+        <TextInput label="Phone" name="phone" placeholder="+12025550148" defaultValue={String(profile.phone || "")} />
         <PasswordInput label="Password to confirm phone changes" name="password" />
         <TextInput label="Address" name="address_line1" defaultValue={String(profile.address_line1 || "")} />
         <TextInput label="City" name="city" defaultValue={String(profile.city || "")} />

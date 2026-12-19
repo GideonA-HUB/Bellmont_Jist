@@ -3,12 +3,12 @@ import { formatClock } from "./hooks/useClock";
 import { formatMoney } from "./utils/format";
 
 describe("clock and money formatting", () => {
-  it("formats a known instant in Lagos", () => {
+  it("formats a known instant in New York", () => {
     const instant = new Date("2026-12-19T12:00:00Z");
-    const lagos = formatClock(instant, "Africa/Lagos");
     const newYork = formatClock(instant, "America/New_York");
-    expect(lagos.timeZone).toBe("Africa/Lagos");
-    expect(lagos.timeLabel).not.toBe(newYork.timeLabel);
+    const losAngeles = formatClock(instant, "America/Los_Angeles");
+    expect(newYork.timeZone).toBe("America/New_York");
+    expect(newYork.timeLabel).not.toBe(losAngeles.timeLabel);
   });
 
   it("hides balances when privacy mode is on", () => {

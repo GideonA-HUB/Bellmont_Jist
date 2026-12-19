@@ -22,17 +22,19 @@ def register_payload(**overrides):
         "first_name": "Amara",
         "last_name": "Cole",
         "email": "amara@example.com",
-        "phone": "+2348011111111",
+        "phone": "+12025550111",
         "date_of_birth": "1994-04-12",
-        "country": "Nigeria",
-        "address_line1": "14 Marina Road",
-        "city": "Lagos",
+        "country": "United States",
+        "address_line1": "100 Harbour Square",
+        "city": "Washington",
+        "state": "DC",
+        "postal_code": "20001",
         "password": PASSWORD,
         "password_confirm": PASSWORD,
         "transaction_pin": "2580",
         "terms_accepted": True,
         "currency": "USD",
-        "timezone": "Africa/Lagos",
+        "timezone": "America/New_York",
     }
     data.update(overrides)
     return data
@@ -104,6 +106,23 @@ def test_register_login_and_protected_dashboard(api):
 
 
 @pytest.mark.django_db
+def test_register_phone_format(api):
+    local = register(api, phone="08011111111")
+    assert local.status_code == 400
+    assert "phone" in local.data["errors"]
+    nigerian = register(api, email="ng@example.com", phone="+2348011111199")
+    assert nigerian.status_code == 400
+    assert "phone" in nigerian.data["errors"]
+    spaced = register(api, email="spaced@example.com", phone="+1 202 555 0199")
+    assert spaced.status_code == 201, spaced.data
+    ten_digit = register(api, email="tendigit@example.com", phone="2025550188")
+    assert ten_digit.status_code == 201, ten_digit.data
+    ngn = register(api, email="ngn@example.com", phone="+12025550177", currency="NGN")
+    assert ngn.status_code == 400
+    assert "currency" in ngn.data["errors"]
+
+
+@pytest.mark.django_db
 def test_password_reset_and_weak_password(api):
     weak = register(api, password="short", password_confirm="short")
     assert weak.status_code == 400
@@ -125,7 +144,7 @@ def test_password_reset_and_weak_password(api):
 
 @pytest.mark.django_db
 def test_deposit_does_not_credit_until_verified(api):
-    register(api, email="leo@example.com", phone="+2348022222222")
+    register(api, email="leo@example.com", phone="+12025550122")
     activate("leo@example.com")
     login(api, "leo@example.com")
     created = api.post("/api/v1/deposits/", {"amount": "250.00", "method": "bank_transfer"}, format="json")
@@ -145,11 +164,11 @@ def test_deposit_does_not_credit_until_verified(api):
 
 @pytest.mark.django_db
 def test_internal_transfer_and_idempotency(api):
-    register(api, email="sender@example.com", phone="+2348033333333", first_name="Sender", last_name="One")
+    register(api, email="sender@example.com", phone="+12025550133", first_name="Sender", last_name="One")
     register(
         api,
         email="receiver@example.com",
-        phone="+2348044444444",
+        phone="+12025550144",
         first_name="Receiver",
         last_name="Two",
     )
@@ -185,7 +204,7 @@ def test_internal_transfer_and_idempotency(api):
 
 @pytest.mark.django_db
 def test_insufficient_balance_and_unverified_email_block_transfer(api):
-    register(api, email="empty@example.com", phone="+2348055555555")
+    register(api, email="empty@example.com", phone="+12025550155")
     login(api, "empty@example.com")
     blocked = api.post(
         "/api/v1/transfers/local/",
@@ -231,7 +250,7 @@ def test_site_assets_and_health(api):
 
 @pytest.mark.django_db
 def test_loan_card_support_and_notifications(api):
-    register(api, email="nina@example.com", phone="+2348066666666")
+    register(api, email="nina@example.com", phone="+12025550166")
     activate("nina@example.com")
     login(api, "nina@example.com")
     loan = api.post(
