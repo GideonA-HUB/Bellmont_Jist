@@ -15,7 +15,7 @@ export default function BrandLogo({ variant = "primary", className }: Props) {
   return (
     <span className={`brand ${variant === "light" ? "brand-on-dark" : ""} ${className || ""}`}>
       <span className="brand-fallback" aria-hidden="true">BTB</span>
-      <span>Bellmont Trust Bank</span>
+      <span translate="no">Bellmont Trust Bank</span>
     </span>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import ScrollButtons from "./components/common/ScrollButtons";
+import ScrollManager from "./components/common/ScrollManager";
 import SnakeLoader from "./components/common/SnakeLoader";
 import TermsGate from "./components/legal/TermsGate";
 import AppLayout from "./layouts/AppLayout";
@@ -43,6 +44,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ScrollManager />
       <TermsGate />
       <ScrollButtons />
       <Routes>

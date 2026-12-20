@@ -144,7 +144,7 @@ export default function DashboardPage() {
             <article className={`card metric-card ${item.featured ? "featured" : ""}`} key={item.label}>
               <div className="metric-copy">
                 <span className="muted">{item.label}</span>
-                <strong>{formatMoney(item.value, summary.currency, item.hide && hidden)}</strong>
+                <strong translate="no">{formatMoney(item.value, summary.currency, item.hide && hidden)}</strong>
                 <small>{item.hint}</small>
               </div>
               <span className={`metric-icon ${item.tone}`}><Icon size={18} /></span>
@@ -163,14 +163,14 @@ export default function DashboardPage() {
                 <strong>{name || user?.first_name}</strong>
               </div>
             </div>
-            <div className="dash-clock">
+            <div className="dash-clock" translate="no">
               <strong>{clock.timeLabel}</strong>
               <span>{clock.dateLabel}</span>
             </div>
           </div>
           <p className="dash-balance-label">Available balance</p>
           <div className="balance-row">
-            <strong>{formatMoney(summary.available_balance, summary.currency, hidden)}</strong>
+            <strong translate="no">{formatMoney(summary.available_balance, summary.currency, hidden)}</strong>
             <button className="icon-toggle" type="button" onClick={() => setHidden((value) => !value)} aria-label={hidden ? "Show balance" : "Hide balance"}>
               {hidden ? <Eye size={18} /> : <EyeOff size={18} />}
             </button>
@@ -178,11 +178,11 @@ export default function DashboardPage() {
           <div className="dash-flow">
             <div>
               <span><ArrowUpRight size={14} /> Income this month</span>
-              <strong>{formatMoney(summary.monthly_income, summary.currency)}</strong>
+              <strong translate="no">{formatMoney(summary.monthly_income, summary.currency)}</strong>
             </div>
             <div>
               <span><ArrowDownRight size={14} /> Outgoing this month</span>
-              <strong>{formatMoney(summary.monthly_outgoing, summary.currency)}</strong>
+              <strong translate="no">{formatMoney(summary.monthly_outgoing, summary.currency)}</strong>
             </div>
           </div>
           <div className="dash-balance-foot">
@@ -190,7 +190,7 @@ export default function DashboardPage() {
               <span className="account-chip-icon"><ShieldCheck size={18} /></span>
               <div>
                 <small>Your account number</small>
-                <strong>{hidden ? "••••••••••" : summary.account_number}</strong>
+                <strong translate="no">{hidden ? "••••••••••" : summary.account_number}</strong>
               </div>
               <span className={`status ${summary.status}`}>{summary.status}</span>
             </div>
@@ -214,7 +214,7 @@ export default function DashboardPage() {
                   <span className={`metric-icon ${item.tone}`}><Icon size={16} /></span>
                   <div className="stat-copy">
                     <span>{item.label}</span>
-                    <strong>{item.value}</strong>
+                    <strong translate="no">{item.value}</strong>
                   </div>
                 </div>
               );

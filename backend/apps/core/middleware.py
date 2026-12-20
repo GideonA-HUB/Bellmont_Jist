@@ -69,9 +69,16 @@ class SecurityHeadersMiddleware:
         response.setdefault("X-Content-Type-Options", "nosniff")
         response.setdefault(
             "Content-Security-Policy",
-            "default-src 'self'; img-src 'self' data: blob: https://res.cloudinary.com; "
-            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
-            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
-            "font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self'",
+            "default-src 'self'; "
+            "img-src 'self' data: blob: https://res.cloudinary.com https://www.gstatic.com "
+            "https://translate.google.com https://translate.googleapis.com https://www.google.com; "
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.gstatic.com "
+            "https://translate.googleapis.com https://fonts.googleapis.com; "
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://translate.google.com "
+            "https://translate.googleapis.com https://www.gstatic.com https://translate-pa.googleapis.com; "
+            "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; "
+            "connect-src 'self' https://translate.googleapis.com https://translate-pa.googleapis.com "
+            "https://translate.google.com; "
+            "frame-src 'self' https://translate.google.com",
         )
         return response

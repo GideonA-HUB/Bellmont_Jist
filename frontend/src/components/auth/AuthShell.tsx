@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import BrandLogo from "../common/BrandLogo";
+import LanguageSwitcher from "../common/LanguageSwitcher";
 
 type AuthShellProps = {
   image: string;
@@ -34,7 +35,10 @@ export default function AuthShell({ image, alt, eyebrow, title, copy, children }
             </svg>
             Homepage
           </Link>
-          <Link className="auth-help" to="/contact">Need help?</Link>
+          <div className="auth-toolbar-end">
+            <LanguageSwitcher />
+            <Link className="auth-help" to="/contact">Need help?</Link>
+          </div>
         </div>
         <div className="auth-form-card">{children}</div>
       </section>

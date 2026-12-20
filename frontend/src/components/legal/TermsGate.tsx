@@ -8,6 +8,7 @@ import {
   SITE_TERMS_VERSION,
 } from "../../content/siteTerms";
 import { useAuth } from "../../stores/auth";
+import LanguageSwitcher from "../common/LanguageSwitcher";
 
 function locallyAccepted() {
   return localStorage.getItem(SITE_TERMS_STORAGE_KEY) === SITE_TERMS_VERSION;
@@ -51,6 +52,9 @@ export default function TermsGate() {
 
   return (
     <div className="terms-overlay" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+      <div className="terms-lang">
+        <LanguageSwitcher />
+      </div>
       <div className="terms-card">
         <p className="eyebrow">Bellmont Trust Bank · {SITE_TERMS_DOMAIN}</p>
         <h1 id="terms-title">Terms and Conditions</h1>

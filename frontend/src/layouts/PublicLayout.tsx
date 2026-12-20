@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import BrandLogo from "../components/common/BrandLogo";
+import LanguageSwitcher from "../components/common/LanguageSwitcher";
 import { useAssets } from "../stores/assets";
 
 const links = [
@@ -40,9 +41,6 @@ export default function PublicLayout() {
           <Link to="/" aria-label="Bellmont Trust Bank home">
             <BrandLogo />
           </Link>
-          <button className="menu-toggle" aria-expanded={open} aria-label="Open menu" onClick={() => setOpen((value) => !value)}>
-            ☰
-          </button>
           <nav className={`nav-links ${open ? "open" : ""}`} aria-label="Primary">
             {links.map(([to, label]) => (
               <NavLink key={to} to={to} onClick={() => setOpen(false)} end={to === "/"}>
@@ -52,6 +50,12 @@ export default function PublicLayout() {
             <Link className="btn btn-ghost" to="/login" onClick={() => setOpen(false)}>Login</Link>
             <Link className="btn btn-primary" to="/register" onClick={() => setOpen(false)}>Open an Account</Link>
           </nav>
+          <div className="nav-tools">
+            <LanguageSwitcher />
+            <button className="menu-toggle" aria-expanded={open} aria-label="Open menu" onClick={() => setOpen((value) => !value)}>
+              ☰
+            </button>
+          </div>
         </div>
       </header>
       <main id="main">

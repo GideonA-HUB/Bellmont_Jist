@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { ArrowRight, Bell, ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
 import api from "../api/client";
 import BrandLogo from "../components/common/BrandLogo";
+import LanguageSwitcher from "../components/common/LanguageSwitcher";
 import { useClock } from "../hooks/useClock";
 import { useAuth } from "../stores/auth";
 import { useAssets } from "../stores/assets";
@@ -114,11 +115,12 @@ export default function AppLayout() {
         <header className="topbar">
           <button className="btn btn-ghost mobile-only" onClick={() => setOpen(true)} aria-label="Open navigation">Menu</button>
           <div>
-            <strong>{clock.dateLabel}</strong>
-            <div className="muted">{clock.timeLabel} · {clock.timeZone}</div>
+            <strong translate="no">{clock.dateLabel}</strong>
+            <div className="muted" translate="no">{clock.timeLabel} · {clock.timeZone}</div>
           </div>
           <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <NavLink to="/app" className="btn btn-ghost">{formatMoney(balance, currency)}</NavLink>
+            <LanguageSwitcher />
+            <NavLink to="/app" className="btn btn-ghost" translate="no">{formatMoney(balance, currency)}</NavLink>
             <NavLink to="/app/notifications" className="topbar-bell" aria-label="Notifications">
               <Bell size={18} />
               {unread ? <span>{unread}</span> : null}
