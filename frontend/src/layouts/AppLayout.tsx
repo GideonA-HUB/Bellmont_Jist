@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { ArrowRight, Bell, ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
 import api from "../api/client";
 import BrandLogo from "../components/common/BrandLogo";
 import { useClock } from "../hooks/useClock";
@@ -118,7 +119,10 @@ export default function AppLayout() {
           </div>
           <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
             <NavLink to="/app" className="btn btn-ghost">{formatMoney(balance, currency)}</NavLink>
-            <NavLink to="/app/notifications" aria-label="Notifications">🔔 {unread || ""}</NavLink>
+            <NavLink to="/app/notifications" className="topbar-bell" aria-label="Notifications">
+              <Bell size={18} />
+              {unread ? <span>{unread}</span> : null}
+            </NavLink>
             <NavLink to="/app/settings" className="avatar" aria-label="Profile">{initials}</NavLink>
           </div>
         </header>
@@ -131,13 +135,7 @@ export default function AppLayout() {
           ) : (
           <>
           {user?.kyc_status !== "verified" ? (
-            <div className="compliance-strip">
-              <div>
-                <strong>Identity verification: {user?.kyc_status}</strong>
-                <p>Complete the detailed KYC form in Settings so compliance can review your documents.</p>
-              </div>
-              <NavLink className="btn btn-light" to="/app/settings#kyc">Open KYC</NavLink>
-            </div>
+            <KycBanner status={user?.kyc_status || "unverified"} />
           ) : null}
           <Outlet />
           </>
@@ -145,5 +143,34 @@ export default function AppLayout() {
         </div>
       </div>
     </div>
+  );
+}
+
+function KycBanner({ status }: { status: string }) {
+  const pending = status === "pending";
+  const rejected = status === "rejected";
+  const Icon = pending ? ShieldQuestion : rejected ? ShieldAlert : ShieldCheck;
+  const title = pending ? "Identity review in progress" : rejected ? "Identity documents need attention" : "Verify your identity";
+  const copy = pending
+    ? "Your documents are with compliance. Transfers and loans stay locked until the review is approved."
+    : rejected
+      ? "The last submission was not approved. Upload a clear identity record so compliance can review it again."
+      : "Complete the detailed KYC form so compliance can review your documents and unlock transfers and loans.";
+  return (
+    <section className={`kyc-banner ${status}`}>
+      <div className="kyc-banner-icon"><Icon size={22} /></div>
+      <div className="kyc-banner-copy">
+        <p className="kyc-banner-kicker">Identity verification</p>
+        <div className="kyc-banner-title">
+          <strong>{title}</strong>
+          <span className={`status ${status}`}>{status.replaceAll("_", " ")}</span>
+        </div>
+        <p>{copy}</p>
+      </div>
+      <NavLink className="btn btn-primary" to="/app/settings#kyc">
+        {pending ? "View KYC" : "Complete KYC"}
+        <ArrowRight size={16} />
+      </NavLink>
+    </section>
   );
 }

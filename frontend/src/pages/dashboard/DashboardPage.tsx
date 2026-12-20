@@ -1,8 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  CreditCard,
+  Eye,
+  EyeOff,
+  Gauge,
+  Globe2,
+  HandCoins,
+  Landmark,
+  LifeBuoy,
+  ReceiptText,
+  Send,
+  Settings2,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
 import api from "../../api/client";
 import { Skeleton } from "../../components/common/SnakeLoader";
-import { EmptyState, PageIntro, StatusPill } from "../../components/portal/PortalBits";
+import { EmptyState, StatusPill } from "../../components/portal/PortalBits";
 import { useClock } from "../../hooks/useClock";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useAuth } from "../../stores/auth";
@@ -37,14 +55,14 @@ type Txn = {
 };
 
 const actions = [
-  ["/app/transfers/local", "Send money", "Local transfer with review and PIN"],
-  ["/app/deposits", "Deposit funds", "Request a verified sandbox deposit"],
-  ["/app/cards", "Cards", "Apply for or manage a card request"],
-  ["/app/transactions", "Transactions", "Search credits, debits, and receipts"],
-  ["/app/transfers/international", "International wire", "Prepare a wire instruction"],
-  ["/app/loans", "Request a loan", "Submit an application for review"],
-  ["/app/settings", "Settings and KYC", "Profile, uploads, and identity review"],
-  ["/app/support", "Contact support", "Open or follow a ticket"],
+  { to: "/app/transfers/local", title: "Send money", copy: "Local transfer with review and PIN", icon: Send, tone: "blue" },
+  { to: "/app/deposits", title: "Deposit funds", copy: "Request a verified sandbox deposit", icon: Landmark, tone: "green" },
+  { to: "/app/cards", title: "Cards", copy: "Apply for or manage a card request", icon: CreditCard, tone: "navy" },
+  { to: "/app/transactions", title: "Transactions", copy: "Search credits, debits, and receipts", icon: ReceiptText, tone: "sky" },
+  { to: "/app/transfers/international", title: "International wire", copy: "Prepare a wire instruction", icon: Globe2, tone: "blue" },
+  { to: "/app/loans", title: "Request a loan", copy: "Submit an application for review", icon: HandCoins, tone: "amber" },
+  { to: "/app/settings", title: "Settings and KYC", copy: "Profile, uploads, and identity review", icon: Settings2, tone: "navy" },
+  { to: "/app/support", title: "Contact support", copy: "Open or follow a ticket", icon: LifeBuoy, tone: "green" },
 ];
 
 export default function DashboardPage() {
@@ -85,10 +103,10 @@ export default function DashboardPage() {
   const metrics = useMemo(() => {
     if (!summary) return [];
     return [
-      ["Available balance", summary.available_balance, "Ready to use"],
-      ["Monthly income", summary.monthly_income, "Incoming this month"],
-      ["Monthly outgoing", summary.monthly_outgoing, "Outgoing this month"],
-      ["Transaction limit", summary.transaction_limit, "Per instruction"],
+      { label: "Available balance", value: summary.available_balance, hint: "Ready to use", icon: Wallet, tone: "blue", hide: true, featured: true },
+      { label: "Monthly income", value: summary.monthly_income, hint: "Incoming this month", icon: ArrowUpRight, tone: "green", hide: false, featured: false },
+      { label: "Monthly outgoing", value: summary.monthly_outgoing, hint: "Outgoing this month", icon: ArrowDownRight, tone: "rose", hide: false, featured: false },
+      { label: "Transaction limit", value: summary.transaction_limit, hint: "Per instruction", icon: Gauge, tone: "violet", hide: false, featured: false },
     ];
   }, [summary]);
 
@@ -107,54 +125,126 @@ export default function DashboardPage() {
     return <div className="card empty"><h2>Account unavailable</h2><p>We could not load your account summary.</p></div>;
   }
 
+  const initials = `${user?.first_name?.[0] || ""}${user?.last_name?.[0] || ""}`.toUpperCase();
+  const stats = [
+    { label: "Ledger balance", value: formatMoney(summary.ledger_balance, summary.currency, hidden), icon: Wallet, tone: "blue" },
+    { label: "Held amount", value: formatMoney(summary.held_balance, summary.currency), icon: ShieldCheck, tone: "navy" },
+    { label: "Transaction limit", value: formatMoney(summary.transaction_limit, summary.currency), icon: Gauge, tone: "violet" },
+    { label: "Pending transactions", value: String(summary.pending_transactions), icon: ReceiptText, tone: "amber" },
+    { label: "Pending amount", value: formatMoney(summary.pending_amount, summary.currency), icon: HandCoins, tone: "amber" },
+    { label: "Transaction volume", value: formatMoney(summary.transaction_volume, summary.currency), icon: ArrowUpRight, tone: "green" },
+  ];
+
   return (
     <div className="portal-stack">
-      <PageIntro
-        eyebrow="Account overview"
-        title={`${clock.greeting}, ${name || user?.first_name || "there"}`}
-        copy={`${clock.dateLabel} · ${clock.timeLabel}. Review balances, recent activity, and the next task without leaving the overview.`}
-        actions={<Link className="btn btn-primary" to="/app/transfers/local">Send money</Link>}
-      />
+      <div className="grid-4 metric-grid">
+        {metrics.map((item) => {
+          const Icon = item.icon;
+          return (
+            <article className={`card metric-card ${item.featured ? "featured" : ""}`} key={item.label}>
+              <div className="metric-copy">
+                <span className="muted">{item.label}</span>
+                <strong>{formatMoney(item.value, summary.currency, item.hide && hidden)}</strong>
+                <small>{item.hint}</small>
+              </div>
+              <span className={`metric-icon ${item.tone}`}><Icon size={18} /></span>
+            </article>
+          );
+        })}
+      </div>
 
       <section className="dash-hero">
         <div className="overview dash-balance">
-          <p>Checking · {summary.currency}</p>
+          <div className="dash-balance-top">
+            <div className="dash-identity">
+              {user?.profile_image ? <img className="dash-avatar" src={user.profile_image} alt="" /> : <div className="dash-avatar">{initials}</div>}
+              <div>
+                <p>{clock.greeting}</p>
+                <strong>{name || user?.first_name}</strong>
+              </div>
+            </div>
+            <div className="dash-clock">
+              <strong>{clock.timeLabel}</strong>
+              <span>{clock.dateLabel}</span>
+            </div>
+          </div>
+          <p className="dash-balance-label">Available balance</p>
           <div className="balance-row">
             <strong>{formatMoney(summary.available_balance, summary.currency, hidden)}</strong>
-            <button className="btn btn-light" type="button" onClick={() => setHidden((value) => !value)}>
-              {hidden ? "Show" : "Hide"}
+            <button className="icon-toggle" type="button" onClick={() => setHidden((value) => !value)} aria-label={hidden ? "Show balance" : "Hide balance"}>
+              {hidden ? <Eye size={18} /> : <EyeOff size={18} />}
             </button>
           </div>
-          <p>Account {hidden ? "••••••••" : summary.account_number} · {summary.status}</p>
-          <div className="hero-actions">
-            <Link className="btn btn-light" to="/app/transactions">Transactions</Link>
-            <Link className="btn btn-navy" to="/app/deposits">Top up</Link>
-            <Link className="btn btn-light" to="/app/transfers/history">Transfer history</Link>
+          <div className="dash-flow">
+            <div>
+              <span><ArrowUpRight size={14} /> Income this month</span>
+              <strong>{formatMoney(summary.monthly_income, summary.currency)}</strong>
+            </div>
+            <div>
+              <span><ArrowDownRight size={14} /> Outgoing this month</span>
+              <strong>{formatMoney(summary.monthly_outgoing, summary.currency)}</strong>
+            </div>
+          </div>
+          <div className="dash-balance-foot">
+            <div className="account-chip">
+              <span className="account-chip-icon"><ShieldCheck size={18} /></span>
+              <div>
+                <small>Your account number</small>
+                <strong>{hidden ? "••••••••••" : summary.account_number}</strong>
+              </div>
+              <span className={`status ${summary.status}`}>{summary.status}</span>
+            </div>
+            <div className="dash-hero-actions">
+              <Link className="btn btn-light" to="/app/transactions"><ReceiptText size={16} /> Transactions</Link>
+              <Link className="btn btn-navy" to="/app/deposits"><Landmark size={16} /> Top up</Link>
+            </div>
           </div>
         </div>
+
         <aside className="card dash-side">
-          <h2>Account snapshot</h2>
-          <dl className="detail-list">
-            <div><dt>Ledger balance</dt><dd>{formatMoney(summary.ledger_balance, summary.currency, hidden)}</dd></div>
-            <div><dt>Held amount</dt><dd>{formatMoney(summary.held_balance, summary.currency)}</dd></div>
-            <div><dt>Pending items</dt><dd>{summary.pending_transactions}</dd></div>
-            <div><dt>Pending amount</dt><dd>{formatMoney(summary.pending_amount, summary.currency)}</dd></div>
-            <div><dt>Completed volume</dt><dd>{formatMoney(summary.transaction_volume, summary.currency)}</dd></div>
-            <div><dt>Completed count</dt><dd>{summary.completed_count}</dd></div>
-          </dl>
-          <p className="notice">Figures come from the sandbox ledger. Pending items stay out of completed volume.</p>
+          <div className="dash-side-head">
+            <h2>Account snapshot</h2>
+            <span>Sandbox ledger</span>
+          </div>
+          <div className="stat-list">
+            {stats.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div className="stat-row" key={item.label}>
+                  <span className={`metric-icon ${item.tone}`}><Icon size={16} /></span>
+                  <div className="stat-copy">
+                    <span>{item.label}</span>
+                    <strong>{item.value}</strong>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="snapshot-note">Figures come from the sandbox ledger. Pending items stay out of completed volume.</p>
         </aside>
       </section>
 
-      <div className="grid-4">
-        {metrics.map(([label, value, hint]) => (
-          <article className="card summary-card" key={label}>
-            <span className="muted">{label}</span>
-            <strong>{formatMoney(value, summary.currency, label === "Available balance" && hidden)}</strong>
-            <small className="muted">{hint}</small>
-          </article>
-        ))}
-      </div>
+      <section className="dash-actions">
+        <div className="panel-head">
+          <div>
+            <h2>What would you like to do today?</h2>
+            <p className="muted">Choose a task and continue from a dedicated page.</p>
+          </div>
+        </div>
+        <div className="action-grid">
+          {actions.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link className="action-tile" to={item.to} key={item.to}>
+                <span className={`metric-icon ${item.tone}`}><Icon size={20} /></span>
+                <strong>{item.title}</strong>
+                <span>{item.copy}</span>
+                <em>Open <ArrowRight size={14} /></em>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="card portal-panel">
         <div className="panel-head">
@@ -188,21 +278,6 @@ export default function DashboardPage() {
             ))}
           </div>
         )}
-      </section>
-
-      <section>
-        <div className="panel-head">
-          <h2>What would you like to do today?</h2>
-        </div>
-        <div className="quick-grid">
-          {actions.map(([to, title, copy]) => (
-            <Link className="card quick-card" to={to} key={to}>
-              <span className="icon-badge">{title.slice(0, 1)}</span>
-              <strong>{title}</strong>
-              <span className="muted">{copy}</span>
-            </Link>
-          ))}
-        </div>
       </section>
     </div>
   );
