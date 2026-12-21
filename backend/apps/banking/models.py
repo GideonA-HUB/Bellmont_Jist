@@ -153,6 +153,7 @@ class LedgerLine(models.Model):
 
     class Meta:
         verbose_name = "Ledger entry"
+        verbose_name_plural = "Ledger entries"
         indexes = [models.Index(fields=["bank_account", "created_at"])]
         constraints = [
             models.CheckConstraint(condition=Q(amount__gt=0), name="ledger_amount_positive"),

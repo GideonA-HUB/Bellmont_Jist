@@ -27,8 +27,5 @@ class ContactDetailAdmin(admin.ModelAdmin):
 class ContactMessageAdmin(admin.ModelAdmin):
     list_display = ("subject", "name", "email", "created_at")
     search_fields = ("subject", "name", "email", "message")
-    readonly_fields = ("name", "email", "phone", "subject", "message", "created_at")
+    readonly_fields = ("created_at",)
     date_hierarchy = "created_at"
-
-    def has_add_permission(self, request):
-        return False

@@ -1,8 +1,27 @@
+from django import forms
 from django.contrib import admin, messages
 
 from apps.audit.services import record_audit
+from apps.core.crypto import new_reference
 from apps.deposits.models import Deposit
-from apps.deposits.services import reject_deposit, verify_deposit
+from apps.deposits.services import SANDBOX_INSTRUCTIONS, reject_deposit, verify_deposit
+
+
+class DepositAddForm(forms.ModelForm):
+    class Meta:
+        model = Deposit
+        fields = ("customer", "account", "method", "amount", "currency", "provider_reference", "instructions")
+
+    def clean(self):
+        data = super().clean()
+        customer, account, amount, currency = (data.get(k) for k in ("customer", "account", "amount", "currency"))
+        if account is not None and customer is not None and account.customer_id != customer.pk:
+            raise forms.ValidationError("The selected account does not belong to the selected customer.")
+        if account is not None and currency and account.currency != currency:
+            raise forms.ValidationError(f"The deposit currency must match the account currency ({account.currency}).")
+        if amount is not None and amount <= 0:
+            raise forms.ValidationError("Enter an amount greater than zero.")
+        return data
 
 
 @admin.register(Deposit)
@@ -14,8 +33,40 @@ class DepositAdmin(admin.ModelAdmin):
     actions = ["verify_selected", "reject_selected"]
     date_hierarchy = "created_at"
 
-    def has_add_permission(self, request):
-        return False
+    def get_form(self, request, obj=None, **kwargs):
+        if obj is None:
+            kwargs["form"] = DepositAddForm
+        return super().get_form(request, obj, **kwargs)
+
+    def get_fields(self, request, obj=None):
+        if obj is None:
+            return DepositAddForm.Meta.fields
+        return [field.name for field in Deposit._meta.fields]
+
+    def get_readonly_fields(self, request, obj=None):
+        return () if obj is None else [field.name for field in Deposit._meta.fields]
+
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+        initial.setdefault("method", Deposit.Method.BANK_TRANSFER)
+        initial.setdefault("instructions", SANDBOX_INSTRUCTIONS)
+        return initial
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            # A staff-created deposit is recorded as pending. The ledger is credited only when an
+            # authorised officer verifies it with the "Verify selected deposits" action.
+            obj.reference = new_reference("DEP")
+            obj.status = Deposit.Status.PENDING
+        super().save_model(request, obj, form, change)
+        if not change:
+            record_audit(actor=request.user, action="deposit_recorded_by_staff", target=obj, request=request)
+
+    def has_delete_permission(self, request, obj=None):
+        # A verified deposit is tied to a posted ledger transaction and must be kept.
+        if obj is not None and obj.status == Deposit.Status.VERIFIED:
+            return False
+        return super().has_delete_permission(request, obj)
 
     @admin.action(description="Verify selected deposits and credit the sandbox ledger")
     def verify_selected(self, request, queryset):

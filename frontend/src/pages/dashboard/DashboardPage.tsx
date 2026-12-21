@@ -204,7 +204,6 @@ export default function DashboardPage() {
         <aside className="card dash-side">
           <div className="dash-side-head">
             <h2>Account snapshot</h2>
-            <span>Sandbox ledger</span>
           </div>
           <div className="stat-list">
             {stats.map((item) => {

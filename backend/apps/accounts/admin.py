@@ -30,6 +30,6 @@ class UserAdmin(DjangoUserAdmin):
         ("Dates", {"fields": ("last_login", "date_joined", "terms_accepted_at", "site_terms_accepted_at", "site_terms_version")}),
     )
     add_fieldsets = (
-        (None, {"classes": ("wide",), "fields": ("email", "password1", "password2", "is_staff", "is_superuser")}),
+        (None, {"classes": ("wide",), "fields": ("email", "first_name", "last_name", "phone", "password1", "password2", "email_verified", "is_active", "is_staff", "is_superuser")}),
     )
     filter_horizontal = ("groups", "user_permissions")

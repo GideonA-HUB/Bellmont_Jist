@@ -32,7 +32,7 @@ export const LANGUAGES: Language[] = [
   { code: "zh-CN", name: "Chinese (Simplified)", native: "简体中文", badge: "ZH" },
   { code: "zh-TW", name: "Chinese (Traditional)", native: "繁體中文", badge: "TW" },
   { code: "ja", name: "Japanese", native: "日本語", badge: "JA" },
-  { code: "ko", name: "Korean", native: "한국어", badge: "KO" },
+  { code: "ko", name: "Korean (South Korea)", native: "한국어", badge: "KO" },
   { code: "vi", name: "Vietnamese", native: "Tiếng Việt", badge: "VI" },
   { code: "th", name: "Thai", native: "ไทย", badge: "TH" },
   { code: "id", name: "Indonesian", native: "Bahasa Indonesia", badge: "ID" },

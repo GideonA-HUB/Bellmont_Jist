@@ -41,7 +41,6 @@ class IssuedCardAdmin(admin.ModelAdmin):
     list_display = ("id", "customer", "card_type", "status", "last4", "issuer_reference", "created_at")
     list_filter = ("status", "card_type")
     search_fields = ("customer__email", "issuer_reference", "last4")
-    readonly_fields = ("application", "customer", "account", "card_type", "created_at")
     fields = (
         "application",
         "customer",
@@ -53,4 +52,11 @@ class IssuedCardAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
     )
+
+    def get_readonly_fields(self, request, obj=None):
+        # Linked records are fixed once created; timestamps are always read-only.
+        if obj is None:
+            return ("created_at", "updated_at")
+        return ("application", "customer", "account", "card_type", "created_at", "updated_at")
+
     help_text = "Enter last4 and an issuer reference only when a real issuer has activated the card. Never store CVV or PIN."

@@ -9,6 +9,8 @@ from apps.banking.models import (
     SystemAccount,
     Transaction,
 )
+from apps.banking.services import ensure_system_accounts, generate_account_number
+from apps.core.constants import DEFAULT_TRANSACTION_LIMITS
 
 
 @admin.register(AccountType)
@@ -54,8 +56,35 @@ class BankAccountAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    def has_add_permission(self, request):
-        return False
+    add_fields = (
+        "customer",
+        "account_type",
+        "currency",
+        "status",
+        "transaction_limit",
+        "daily_limit",
+    )
+
+    def get_fields(self, request, obj=None):
+        # Opening an account only needs the account set-up fields. Balances always start at zero
+        # and can only change through ledger postings (deposits, transfers, loans).
+        return self.add_fields if obj is None else self.fields
+
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+        initial.setdefault("currency", "USD")
+        initial.setdefault("transaction_limit", DEFAULT_TRANSACTION_LIMITS["USD"])
+        initial.setdefault("daily_limit", DEFAULT_TRANSACTION_LIMITS["USD"] * 2)
+        account_type = AccountType.objects.filter(is_active=True).first()
+        if account_type:
+            initial.setdefault("account_type", account_type.pk)
+        return initial
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            ensure_system_accounts(obj.currency)
+            obj.account_number = generate_account_number()
+        super().save_model(request, obj, form, change)
 
 
 class LedgerLineInline(admin.TabularInline):
@@ -121,7 +150,4 @@ class FeeScheduleAdmin(admin.ModelAdmin):
 class IdempotencyRecordAdmin(admin.ModelAdmin):
     list_display = ("customer", "key", "path", "response_status", "created_at")
     search_fields = ("key", "customer__email")
-    readonly_fields = [field.name for field in IdempotencyRecord._meta.fields]
-
-    def has_add_permission(self, request):
-        return False
+    readonly_fields = ("created_at",)

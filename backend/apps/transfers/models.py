@@ -16,6 +16,7 @@ class Beneficiary(models.Model):
 
     class Meta:
         ordering = ["name"]
+        verbose_name_plural = "Beneficiaries"
         unique_together = [("owner", "bank_code", "account_number")]
 
     def __str__(self) -> str:

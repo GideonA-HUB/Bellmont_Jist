@@ -10,6 +10,15 @@ from apps.transfers.services import (
 )
 
 
+# Descriptive details can be corrected in the admin. Amounts, fees, status and ledger links change only
+# through the complete/fail actions so every balance movement stays backed by the ledger.
+LOCAL_EDITABLE = {"beneficiary_name", "destination_bank", "bank_code", "account_number", "description"}
+WIRE_EDITABLE = {
+    "beneficiary_name", "beneficiary_country", "beneficiary_address", "bank_name", "bank_address",
+    "iban_or_account", "swift_bic", "purpose", "description", "provider_reference",
+}
+
+
 @admin.register(Beneficiary)
 class BeneficiaryAdmin(admin.ModelAdmin):
     list_display = ("name", "owner", "bank_name", "account_number", "currency")
@@ -21,7 +30,7 @@ class LocalTransferAdmin(admin.ModelAdmin):
     list_display = ("id", "customer", "beneficiary_name", "amount", "currency", "status", "is_internal", "created_at")
     list_filter = ("status", "is_internal", "currency")
     search_fields = ("beneficiary_name", "account_number", "customer__email")
-    readonly_fields = [field.name for field in LocalTransfer._meta.fields]
+    readonly_fields = [f.name for f in LocalTransfer._meta.fields if f.name not in LOCAL_EDITABLE]
     actions = ["complete_selected", "fail_selected"]
     date_hierarchy = "created_at"
 
@@ -53,7 +62,7 @@ class InternationalTransferAdmin(admin.ModelAdmin):
     list_display = ("id", "customer", "beneficiary_name", "amount", "currency", "status", "created_at")
     list_filter = ("status", "currency")
     search_fields = ("beneficiary_name", "iban_or_account", "swift_bic", "customer__email")
-    readonly_fields = [field.name for field in InternationalTransfer._meta.fields]
+    readonly_fields = [f.name for f in InternationalTransfer._meta.fields if f.name not in WIRE_EDITABLE]
     actions = ["complete_selected", "fail_selected"]
     date_hierarchy = "created_at"
 
