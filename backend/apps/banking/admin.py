@@ -103,11 +103,31 @@ class TransactionAdmin(admin.ModelAdmin):
     inlines = [LedgerLineInline]
     date_hierarchy = "created_at"
 
+    def get_fields(self, request, obj=None):
+        if obj is None:
+            return ()
+        return ("reference", "customer", "account", "type", "direction", "amount", "fee", "currency", "description", "status", "created_at", "posted_at", "counterparty_name", "counterparty_account", "metadata")
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj is None:
+            return tuple(field.name for field in Transaction._meta.fields)
+        return ("reference", "customer", "account", "type", "direction", "amount", "fee", "currency", "counterparty_name", "counterparty_account", "metadata")
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if change:
+            obj.ledger_lines.update(created_at=obj.posted_at or obj.created_at)
+            deposit = getattr(obj, "deposit", None)
+            if deposit is not None:
+                effective_at = obj.posted_at or obj.created_at
+                deposit.verified_at = effective_at
+                deposit.save(update_fields=["verified_at"])
+
     def has_add_permission(self, request):
         return False
 
     def has_change_permission(self, request, obj=None):
-        return False
+        return super().has_change_permission(request, obj)
 
     def has_delete_permission(self, request, obj=None):
         return False

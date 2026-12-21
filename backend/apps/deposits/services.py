@@ -108,9 +108,10 @@ class DepositDetailView(APIView):
 
 
 @transaction.atomic
-def verify_deposit(deposit: Deposit, actor) -> Deposit:
+def verify_deposit(deposit: Deposit, actor, effective_at=None) -> Deposit:
     if deposit.status != Deposit.Status.PENDING:
         raise APIException("Only a pending deposit can be verified.")
+    effective_at = effective_at or timezone.now()
     txn = Transaction.objects.create(
         reference=deposit.reference,
         account=deposit.account,
@@ -121,7 +122,8 @@ def verify_deposit(deposit: Deposit, actor) -> Deposit:
         currency=deposit.currency,
         description=f"Verified sandbox deposit {deposit.reference}",
         status=Transaction.Status.COMPLETED,
-        posted_at=timezone.now(),
+        created_at=effective_at,
+        posted_at=effective_at,
         counterparty_name="Sandbox clearing",
     )
     try:
@@ -137,8 +139,9 @@ def verify_deposit(deposit: Deposit, actor) -> Deposit:
     deposit.status = Deposit.Status.VERIFIED
     deposit.transaction = txn
     deposit.verified_by = actor
-    deposit.verified_at = timezone.now()
+    deposit.verified_at = effective_at
     deposit.save(update_fields=["status", "transaction", "verified_by", "verified_at"])
+    txn.ledger_lines.update(created_at=effective_at)
     notify(
         deposit.customer,
         title="Deposit verified",

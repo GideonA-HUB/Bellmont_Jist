@@ -15,6 +15,7 @@ type Deposit = {
   status: string;
   instructions: string;
   created_at: string;
+  verified_at?: string | null;
 };
 
 type Card = {
@@ -92,7 +93,7 @@ export function DepositsPage() {
                 <StatusPill value={item.status} />
               </div>
               <p>{formatMoney(item.amount, item.currency)} · {item.method.replaceAll("_", " ")}</p>
-              <small className="muted">{formatWhen(item.created_at)}</small>
+              <small className="muted">Created {formatWhen(item.created_at)}{item.verified_at ? ` · Verified ${formatWhen(item.verified_at)}` : ""}</small>
               <pre className="instructions">{item.instructions}</pre>
             </article>
           ))}

@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib import admin, messages
+from django.utils import timezone
 
 from apps.audit.services import record_audit
 from apps.core.crypto import new_reference
@@ -8,6 +9,12 @@ from apps.deposits.services import SANDBOX_INSTRUCTIONS, reject_deposit, verify_
 
 
 class DepositAddForm(forms.ModelForm):
+    effective_at = forms.DateTimeField(
+        required=False,
+        initial=timezone.now,
+        label="Deposit and verification date",
+        help_text="Date and time used for the deposit and, when credited now, the linked transaction.",
+    )
     credit_now = forms.BooleanField(
         required=False,
         initial=True,
@@ -20,7 +27,7 @@ class DepositAddForm(forms.ModelForm):
 
     class Meta:
         model = Deposit
-        fields = ("customer", "account", "method", "amount", "currency", "provider_reference", "instructions")
+        fields = ("customer", "account", "method", "amount", "currency", "provider_reference", "instructions", "created_at")
 
     def clean(self):
         data = super().clean()
@@ -50,11 +57,18 @@ class DepositAdmin(admin.ModelAdmin):
 
     def get_fields(self, request, obj=None):
         if obj is None:
-            return (*DepositAddForm.Meta.fields, "credit_now")
-        return [field.name for field in Deposit._meta.fields]
+            return (*DepositAddForm.Meta.fields, "effective_at", "credit_now")
+        fields = ["reference", "customer", "account", "method", "amount", "currency", "provider_reference", "instructions", "created_at", "status", "verified_at", "verified_by", "transaction"]
+        if obj.status == Deposit.Status.VERIFIED:
+            fields = ["reference", "customer", "account", "method", "amount", "currency", "provider_reference", "instructions", "created_at", "status", "verified_at", "verified_by", "transaction"]
+        return fields
 
     def get_readonly_fields(self, request, obj=None):
-        return () if obj is None else [field.name for field in Deposit._meta.fields]
+        if obj is None:
+            return ()
+        if obj.status == Deposit.Status.VERIFIED:
+            return ("reference", "customer", "account", "method", "amount", "currency", "status", "verified_by", "transaction")
+        return ("reference", "status", "verified_at", "verified_by", "transaction")
 
     def get_changeform_initial_data(self, request):
         initial = super().get_changeform_initial_data(request)
@@ -64,11 +78,16 @@ class DepositAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         if not change:
-            # A staff-created deposit is recorded as pending. The ledger is credited only when an
-            # authorised officer verifies it with the "Verify selected deposits" action.
             obj.reference = new_reference("DEP")
             obj.status = Deposit.Status.PENDING
         super().save_model(request, obj, form, change)
+        if change and obj.status == Deposit.Status.VERIFIED and obj.transaction:
+            if obj.verified_at:
+                obj.transaction.created_at = obj.verified_at
+                obj.transaction.posted_at = obj.verified_at
+                obj.transaction.save(update_fields=["created_at", "posted_at"])
+                obj.transaction.ledger_lines.update(created_at=obj.verified_at)
+            record_audit(actor=request.user, action="deposit_edited", target=obj, request=request)
         if not change:
             record_audit(actor=request.user, action="deposit_recorded_by_staff", target=obj, request=request)
             if form.cleaned_data.get("credit_now"):
@@ -76,7 +95,7 @@ class DepositAdmin(admin.ModelAdmin):
                     self.message_user(request, "You do not have permission to verify deposits; it was left pending.", messages.WARNING)
                     return
                 try:
-                    verify_deposit(obj, request.user)
+                    verify_deposit(obj, request.user, effective_at=form.cleaned_data.get("effective_at") or obj.created_at)
                     record_audit(actor=request.user, action="deposit_verified", target=obj, request=request)
                     self.message_user(request, f"{obj.reference} was verified and the account was credited.", messages.SUCCESS)
                 except Exception as exc:

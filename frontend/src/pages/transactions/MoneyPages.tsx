@@ -17,6 +17,7 @@ type Txn = {
   direction: string;
   status: string;
   created_at: string;
+  posted_at?: string | null;
   counterparty_name?: string;
   account_number?: string;
 };
@@ -71,7 +72,7 @@ export function TransactionsPage() {
                     <td>{item.type.replaceAll("_", " ")}</td>
                     <td>{item.description}</td>
                     <td className={item.direction === "debit" ? "debit" : "credit"}>{item.direction === "debit" ? "-" : "+"}{formatMoney(item.amount, item.currency)}</td>
-                    <td>{formatWhen(item.created_at)}</td>
+                    <td>{formatWhen(item.posted_at || item.created_at)}</td>
                     <td><StatusPill value={item.status} /></td>
                   </tr>
                 ))}
@@ -109,7 +110,7 @@ export function TransactionDetailPage() {
           <div><dt>Fee</dt><dd>{formatMoney(item.fee, item.currency)}</dd></div>
           <div><dt>Status</dt><dd><StatusPill value={item.status} /></dd></div>
           <div><dt>Counterparty</dt><dd>{item.counterparty_name || "—"}</dd></div>
-          <div><dt>Date</dt><dd>{formatWhen(item.created_at)}</dd></div>
+          <div><dt>Date</dt><dd>{formatWhen(item.posted_at || item.created_at)}</dd></div>
         </dl>
         <button className="btn btn-primary" onClick={() => window.print()}>Download / print receipt</button>
       </section>
