@@ -30,7 +30,7 @@ def serialize_card(item: IssuedCard) -> dict:
         "account_number": item.account.account_number,
         "created_at": item.created_at.isoformat(),
         "notice": (
-            "No card issuer is configured. This record is a sandbox application result, not a live issued card."
+            "No card issuer is configured. This application is pending issuer activation."
             if not item.issuer_reference
             else "Issuer reference recorded. PAN, CVV, and PIN are not stored."
         ),

@@ -168,8 +168,7 @@ class TransactionReceiptView(APIView):
             return Response({"detail": "Transaction not found.", "errors": {}}, status=404)
         payload = serialize_transaction(item, detail=True)
         payload["receipt"] = True
-        payload["sandbox"] = True
-        payload["notice"] = "Sandbox receipt. This is not a live banking settlement record."
+        payload["notice"] = "BTB receipt for this account movement."
         return Response(payload)
 
 

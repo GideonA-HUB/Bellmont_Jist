@@ -9,14 +9,14 @@ class CardApplicationAdmin(admin.ModelAdmin):
     list_display = ("id", "customer", "card_type", "name_on_card", "status", "created_at")
     list_filter = ("status", "card_type")
     search_fields = ("customer__email", "name_on_card")
-    actions = ["approve_sandbox_record", "decline_selected"]
+    actions = ["approve_card_record", "decline_selected"]
 
     @admin.action(description="Approve and create a pending-issuer card record")
-    def approve_sandbox_record(self, request, queryset):
+    def approve_card_record(self, request, queryset):
         for application in queryset.exclude(status=CardApplication.Status.APPROVED):
             application.status = CardApplication.Status.APPROVED
             application.decision_notes = (
-                "Approved as a sandbox record. No card issuer is configured, so no PAN, CVV, or PIN was created."
+                "Approved as a BTB card record. No card issuer is configured, so no PAN, CVV, or PIN was created."
             )
             application.save(update_fields=["status", "decision_notes", "updated_at"])
             IssuedCard.objects.get_or_create(

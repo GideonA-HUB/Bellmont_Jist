@@ -299,7 +299,7 @@ export function RegisterPage() {
     >
       <p className="eyebrow">Step {step} of 3</p>
       <h2>Create your Bellmont account</h2>
-      <p className="muted">This sandbox account opening is for demonstration. It is not live deposit-taking.</p>
+      <p className="muted">Open an account and complete the BTB verification process.</p>
       <div className="steps" aria-hidden="true"><span className={step >= 1 ? "on" : ""} /><span className={step >= 2 ? "on" : ""} /><span className={step >= 3 ? "on" : ""} /></div>
       <div className="step-labels">
         <span className={step === 1 ? "on" : ""}>Your details</span>

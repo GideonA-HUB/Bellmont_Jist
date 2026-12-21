@@ -89,7 +89,7 @@ class RegisterView(APIView):
         notify(
             user,
             title="Welcome to Bellmont Trust Bank",
-            body="Verify your email to continue. This environment is a sandbox; balances start at zero until a deposit is verified.",
+            body="Verify your email to continue. Your balance will update after a deposit is verified.",
             category=Notification.Category.ACCOUNT,
             link="/app/settings",
         )

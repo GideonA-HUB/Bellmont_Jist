@@ -17,13 +17,13 @@ from apps.deposits.models import Deposit
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 
-SANDBOX_INSTRUCTIONS = (
-    "Sandbox funding instructions\n"
-    "Account name: Bellmont Trust Bank Sandbox Clearing\n"
+BTB_INSTRUCTIONS = (
+    "BTB funding instructions\n"
+    "Account name: Bellmont Trust Bank Clearing\n"
     "Account number: 0000000001\n"
-    "Bank: Bellmont Trust Bank Sandbox\n"
-    "This is not a live bank account. A deposit increases the available balance only after "
-    "an authorized officer verifies it in the sandbox. No payment gateway is configured."
+    "Bank: Bellmont Trust Bank\n"
+    "A deposit increases the available balance only after "
+    "an authorized officer verifies it."
 )
 
 
@@ -86,7 +86,7 @@ class DepositListCreateView(APIView):
             currency=account.currency,
             reference=new_reference("DEP"),
             description=description,
-            instructions=SANDBOX_INSTRUCTIONS,
+            instructions=BTB_INSTRUCTIONS,
             status=Deposit.Status.PENDING,
         )
         notify(
@@ -127,7 +127,7 @@ def verify_deposit(deposit: Deposit, actor, effective_at=None) -> Deposit:
         status=Transaction.Status.COMPLETED,
         created_at=effective_at,
         posted_at=effective_at,
-        counterparty_name="Sandbox clearing",
+        counterparty_name="BTB clearing",
     )
     try:
         credit_customer(

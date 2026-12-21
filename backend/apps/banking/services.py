@@ -35,7 +35,7 @@ def ensure_account_type() -> AccountType:
         code="personal_checking",
         defaults={
             "name": "Personal Checking",
-            "description": "Everyday sandbox checking account for personal banking.",
+            "description": "Everyday BTB checking account for personal banking.",
         },
     )
     return account_type

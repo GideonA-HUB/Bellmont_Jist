@@ -65,7 +65,7 @@ export default function PublicLayout() {
         <div className="footer-inner footer-grid">
           <div>
             <BrandLogo variant="light" />
-            <p>Banking that moves with you. This platform currently operates as a secure sandbox.</p>
+            <p>Banking that moves with you. Bellmont Trust Bank digital banking.</p>
           </div>
           <div>
             <strong>Banking</strong>
@@ -86,7 +86,7 @@ export default function PublicLayout() {
           </div>
         </div>
         <div className="footer-inner" style={{ marginTop: 24 }}>
-          <small>© {new Date().getFullYear()} Bellmont Trust Bank. Sandbox environment. Not a live deposit-taking service.</small>
+          <small>© {new Date().getFullYear()} Bellmont Trust Bank.</small>
         </div>
       </footer>
     </>

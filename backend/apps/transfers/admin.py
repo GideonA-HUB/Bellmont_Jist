@@ -69,7 +69,7 @@ class InternationalTransferAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
-    @admin.action(description="Complete selected pending wires after sandbox confirmation")
+    @admin.action(description="Complete selected pending wires after BTB confirmation")
     def complete_selected(self, request, queryset):
         for transfer in queryset:
             try:

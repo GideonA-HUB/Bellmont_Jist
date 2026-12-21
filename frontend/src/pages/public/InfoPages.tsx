@@ -99,7 +99,7 @@ export function ContactPage() {
           <article className="card feature">
             <p className="eyebrow">Office</p>
             <h3>{contact.address}</h3>
-            <p className="muted">Mailing and correspondence address for the sandbox support desk.</p>
+            <p className="muted">Mailing and correspondence address for the BTB support desk.</p>
           </article>
           <article className="card feature">
             <p className="eyebrow">Hours</p>

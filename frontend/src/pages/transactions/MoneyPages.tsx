@@ -45,7 +45,7 @@ export function TransactionsPage() {
       <PageIntro
         eyebrow="Activity"
         title="Transactions"
-        copy="Search the sandbox ledger by reference, type, or status, then open a receipt for the full record."
+        copy="Search the BTB ledger by reference, type, or status, then open a receipt for the full record."
       />
       <section className="card portal-panel">
         <div className="grid-3">
@@ -102,7 +102,7 @@ export function TransactionDetailPage() {
   if (!item) return <p>Loading receipt…</p>;
   return (
     <div className="portal-stack">
-      <PageIntro eyebrow="Receipt" title={`Receipt ${item.reference}`} copy="Sandbox receipt for this account movement. This is not a live settlement record." actions={<Link className="btn btn-ghost" to="/app/transactions">Back to transactions</Link>} />
+      <PageIntro eyebrow="Receipt" title={`Receipt ${item.reference}`} copy="BTB receipt for this account movement." actions={<Link className="btn btn-ghost" to="/app/transactions">Back to transactions</Link>} />
       <section className="card portal-panel receipt-card">
         <dl className="detail-list">
           <div><dt>Type</dt><dd>{item.type.replaceAll("_", " ")}</dd></div>
@@ -153,7 +153,7 @@ export function LocalTransferPage() {
 
   return (
     <div className="portal-stack">
-      <PageIntro eyebrow="Transfers" title="Local transfer" copy="Send funds to a Bellmont or sandbox clearing account. Review the quote, then confirm with your transaction PIN." />
+      <PageIntro eyebrow="Transfers" title="Local transfer" copy="Send funds to a Bellmont Trust Bank or BTB clearing account. Review the quote, then confirm with your transaction PIN." />
       <section className="split-panel">
         <form className="card portal-panel" onSubmit={review}>
           <h2>Transfer details</h2>
@@ -234,7 +234,7 @@ export function InternationalTransferPage() {
   return (
     <div className="portal-stack">
       <PageIntro eyebrow="Transfers" title="International wire" copy="Prepare a wire instruction with beneficiary, bank, and purpose details. Submitted wires stay pending until authorised confirmation." />
-      <p className="notice">Cross-currency wires stay unavailable until a verified exchange-rate provider is configured. Payout currency is recorded as USD for this sandbox.</p>
+
       <section className="split-panel">
         <form className="card portal-panel" onSubmit={review}>
           <h2>Wire details</h2>

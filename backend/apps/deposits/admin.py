@@ -5,7 +5,7 @@ from django.utils import timezone
 from apps.audit.services import record_audit
 from apps.core.crypto import new_reference
 from apps.deposits.models import Deposit
-from apps.deposits.services import SANDBOX_INSTRUCTIONS, reject_deposit, verify_deposit
+from apps.deposits.services import BTB_INSTRUCTIONS, reject_deposit, verify_deposit
 
 
 class DepositAddForm(forms.ModelForm):
@@ -73,7 +73,7 @@ class DepositAdmin(admin.ModelAdmin):
     def get_changeform_initial_data(self, request):
         initial = super().get_changeform_initial_data(request)
         initial.setdefault("method", Deposit.Method.BANK_TRANSFER)
-        initial.setdefault("instructions", SANDBOX_INSTRUCTIONS)
+        initial.setdefault("instructions", BTB_INSTRUCTIONS)
         return initial
 
     def save_model(self, request, obj, form, change):
@@ -109,7 +109,7 @@ class DepositAdmin(admin.ModelAdmin):
             return False
         return super().has_delete_permission(request, obj)
 
-    @admin.action(description="Verify selected deposits and credit the sandbox ledger")
+    @admin.action(description="Verify selected deposits and credit the BTB ledger")
     def verify_selected(self, request, queryset):
         if not request.user.has_perm("deposits.verify_deposit") and not request.user.is_superuser:
             self.message_user(request, "You do not have permission to verify deposits.", messages.ERROR)

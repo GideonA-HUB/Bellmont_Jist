@@ -226,7 +226,7 @@ SIMPLE_JWT = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "Bellmont Trust Bank API",
     "DESCRIPTION": (
-        "Versioned sandbox API for Bellmont Trust Bank. Ledger balances, transfers, "
+        "Versioned BTB API for Bellmont Trust Bank. Ledger balances, transfers, "
         "deposits, cards, and loans in this deployment are simulated operational records. "
         "They are not live deposit-taking, card issuing, or money transmission."
     ),

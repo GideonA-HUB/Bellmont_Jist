@@ -38,7 +38,7 @@ const services = [
   ["Local transfers", "Review the recipient, fee, and total debit before a local transfer leaves the account."],
   ["International wires", "Wire requests stay on hold until an officer confirms them. Cross-currency wires wait for a verified rate source."],
   ["Deposits", "Submit amount, method, and reference. A balance changes only after an authorized review."],
-  ["Loans", "Loan requests are recorded in the portal and reviewed before any sandbox decision is posted."],
+  ["Loans", "Loan requests are recorded in the portal and reviewed before a BTB decision is posted."],
   ["Cards", "Card activity is managed from the authenticated portal after identity checks are approved."],
   ["Statements-ready history", "Open completed and pending activity with references, fees, and status in one history."],
   ["Support tickets", "Ask a question with the details already attached, then follow the thread until it closes."],
@@ -92,7 +92,7 @@ export default function HomePage() {
   }, [faqs.length]);
 
   const faqItems = faqs.length ? faqs : [
-    { question: "Is this a live bank?", answer: "This environment is a sandbox. Balances start at zero and deposits are credited only after an authorized verification." },
+    { question: "Is this a live bank?", answer: "Bellmont Trust Bank provides account and ledger services. Deposits are credited only after authorized verification." },
     { question: "How do I open an account?", answer: "Register with your personal details, verify your email, and submit identity documents for review." },
     { question: "When can I transfer money?", answer: "Transfers require a verified email, approved identity checks, and your transaction PIN." },
     { question: "How is my local time shown?", answer: "The dashboard reads your browser timezone and updates the clock every second." },
@@ -131,7 +131,7 @@ export default function HomePage() {
           <div>
             <p className="eyebrow">About Bellmont Trust Bank</p>
             <h2>A calm portal for everyday money.</h2>
-            <p className="lead">BTB is a digital bank experience built around clarity. Customers open an account, verify identity, and manage everyday banking from a secure portal. This deployment is a sandbox while licensed payment integrations are configured.</p>
+            <p className="lead">BTB is a digital bank experience built around clarity. Customers open an account, verify identity, and manage everyday banking from a secure portal.</p>
             <ul className="check-list">
               <li>Open a personal account and follow each verification step.</li>
               <li>Keep balances hidden until you choose to reveal them.</li>
@@ -242,7 +242,7 @@ export default function HomePage() {
               </article>
               <article>
                 <h3>Receipts</h3>
-                <p className="muted">Completed and pending activity can be opened as a sandbox receipt.</p>
+                <p className="muted">Completed and pending activity can be opened as a BTB receipt.</p>
               </article>
             </div>
           </div>

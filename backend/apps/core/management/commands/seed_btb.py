@@ -106,11 +106,11 @@ class Command(BaseCommand):
             defaults={
                 "title": "A bank built for the way you live",
                 "subtitle": "Bellmont Trust Bank",
-                "body": "Bellmont Trust Bank is a digital banking platform designed around clarity, security, and everyday control. This deployment operates as a sandbox while licensed banking and payment integrations are configured.",
+                "body": "Bellmont Trust Bank is a digital banking platform designed around clarity, security, and everyday control.",
             },
         )
         faqs = [
-            ("Is this a live bank?", "This environment is a sandbox. Balances start at zero and deposits are credited only after an authorized verification."),
+            ("Is this a live bank?", "Bellmont Trust Bank provides account and ledger services. Deposits are credited only after authorized verification."),
             ("How do I open an account?", "Register with your personal details, verify your email, and submit identity documents for review."),
             ("When can I transfer money?", "Transfers require a verified email, approved identity checks, and your transaction PIN."),
             ("How is my local time shown?", "The dashboard reads your browser timezone and updates the clock every second."),

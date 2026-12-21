@@ -139,7 +139,7 @@ export function PersonalPage() {
       <PageHero
         eyebrow="Personal banking"
         title="Everyday banking that stays clear, calm, and close."
-        copy="Open a personal checking account, follow every movement on your ledger, and manage deposits, transfers, cards, and loans from one secure portal. This deployment is a sandbox while licensed payment connections are prepared."
+        copy="Open a personal checking account, follow every movement on your ledger, and manage deposits, transfers, cards, and loans from one secure portal."
         image="/images/personal-hero.jpg"
         alt="Smiling customer using her phone at home"
         secondaryTo="/login"
@@ -156,7 +156,7 @@ export function PersonalPage() {
             { title: "Hidden figures", copy: "Balances and account numbers stay masked until you choose to reveal them. That keeps details private on a shared screen or while you travel." },
             { title: "Local-time dashboard", copy: "The portal clock follows the timezone of the device you are using, so recent activity appears in your own day." },
             { title: "Deposits with review", copy: "Submit a deposit with amount, method, and reference. The balance changes only after an authorized officer verifies the request." },
-            { title: "Transfers with confirmation", copy: "Send money after you review the recipient, fee, and total debit. External transfers wait for sandbox confirmation before they settle." },
+            { title: "Transfers with confirmation", copy: "Send money after you review the recipient, fee, and total debit. External transfers wait for BTB confirmation before they settle." },
           ]}
         />
       </section>
@@ -198,7 +198,7 @@ export function PersonalPage() {
         title="Move money with a pause before the debit"
         copy="A transfer is a decision. Bellmont shows the destination, the fee, and the amount that will leave the account before you confirm with your transaction PIN."
         points={[
-          "Internal transfers can complete inside the sandbox ledger after confirmation.",
+          "Internal transfers complete inside the BTB ledger after confirmation.",
           "External local transfers and international wires place a hold until an officer confirms or fails the request.",
           "Cross-currency wires stay unavailable until a verified exchange-rate source is connected.",
           "Idempotency protection helps stop an accidental double tap from becoming two payments.",
@@ -235,7 +235,7 @@ export function PersonalPage() {
       </section>
 
       <section className="section" style={{ paddingTop: 0 }}>
-        <h2>What stays true while this is a sandbox</h2>
+        <h2>What stays true at Bellmont Trust Bank</h2>
         <div className="grid-3">
           {[
             ["No invented card secrets", "Approved cards stay pending-issuer. Card numbers, CVVs, and card PINs are not created or stored here."],
@@ -253,8 +253,8 @@ export function PersonalPage() {
           { question: "Can I hide my balance in public?", answer: "Yes. Balances and account numbers stay hidden until you choose to reveal them on the dashboard." },
           { question: "Do card applications create a card number?", answer: "No. An approved application creates a pending-issuer record. Card numbers, CVVs, and card PINs are not invented or stored." },
           { question: "Can I send a wire in another currency?", answer: "Cross-currency wires stay closed until a verified exchange-rate source is connected. Same-currency wire requests can be submitted for review." },
-          { question: "What if a transfer is still pending?", answer: "External local transfers and wires wait for sandbox confirmation. The hold remains until the request is completed or failed." },
-          { question: "Is this a live bank?", answer: "This website is a sandbox. It demonstrates account opening and money-movement controls. It is not live deposit-taking or payment transmission." },
+          { question: "What if a transfer is still pending?", answer: "External local transfers and wires wait for BTB confirmation. The hold remains until the request is completed or failed." },
+          { question: "Is this a live bank?", answer: "Bellmont Trust Bank provides account opening and money-movement controls through its digital banking platform." },
         ]}
       />
       <ClosingCta title="Open a personal account when you are ready." copy="Start with registration, then complete email and identity checks before you move money." />
@@ -321,7 +321,7 @@ export function BusinessPage() {
         title="Controls before convenience"
         copy="A business account is only useful if the company can see who acted, what was approved, and what is still waiting. Bellmont is designing commercial tools around that record."
         points={[
-          "Every sandbox money movement is written to a double-entry ledger.",
+          "Every BTB money movement is written to a double-entry ledger.",
           "Administrative actions such as KYC review, deposit verification, and transfer confirmation are audited.",
           "Restricted accounts can be restored only through an authorized administrative action.",
           "Support tickets keep the question, replies, and status together for later review.",
@@ -389,10 +389,10 @@ export function ServicesPage() {
 
       <section className="section">
         <h2>Services in the customer portal</h2>
-        <p className="lead">These services are available after email verification and identity approval. External payment providers are used only when configured. Until then, the platform remains a sandbox.</p>
+        <p className="lead">These services are available after email verification and identity approval. External payment providers are used only when configured.</p>
         <div className="service-list">
           {[
-            ["Local transfers", "Send money to a saved beneficiary or a one-time recipient. Review the fee and total debit, then confirm with your transaction PIN. External local transfers stay pending until sandbox confirmation."],
+            ["Local transfers", "Send money to a saved beneficiary or a one-time recipient. Review the fee and total debit, then confirm with your transaction PIN. External local transfers stay pending until BTB confirmation."],
             ["International wires", "Submit a wire request with beneficiary, bank, and destination details. The amount is held while the request waits. Cross-currency wires are rejected until a verified exchange-rate provider is integrated."],
             ["Deposits", "Create a deposit request with amount, method, and reference. The request stays pending until an officer verifies it and the ledger credit is posted."],
             ["Cards", "Apply for a card linked to your account. Approval creates a pending-issuer record. No card number, CVV, or card PIN is generated in this environment."],
@@ -452,7 +452,7 @@ export function ServicesPage() {
         <h2>What is available now, and what waits for a provider</h2>
         <div className="grid-2">
           {[
-            ["Available in the sandbox portal", "Account opening, KYC review, ledger balances, deposit requests, local transfers, wire requests, card applications, loan applications, notifications, and support tickets."],
+            ["Available in the BTB portal", "Account opening, KYC review, ledger balances, deposit requests, local transfers, wire requests, card applications, loan applications, notifications, and support tickets."],
             ["Waiting for a live connection", "Payment-gateway deposits, card issuing with real card credentials, and cross-currency wires that need a verified exchange-rate source."],
           ].map(([title, copy]) => (
             <article className="card feature" key={title}><h3>{title}</h3><p className="muted">{copy}</p></article>
@@ -462,7 +462,7 @@ export function ServicesPage() {
 
       <FaqBlock
         items={[
-          { question: "Why is my transfer still pending?", answer: "External local transfers and wires wait for sandbox confirmation. The hold remains until the request is completed or failed." },
+          { question: "Why is my transfer still pending?", answer: "External local transfers and wires wait for BTB confirmation. The hold remains until the request is completed or failed." },
           { question: "Can I deposit with a payment gateway today?", answer: "Gateway deposits stay unavailable until a provider is configured. You can still submit a deposit request for officer verification." },
           { question: "Where do I apply for a card or loan?", answer: "Sign in, then open Cards or Loans from the portal. Applications are reviewed by an authorized officer." },
           { question: "Can I pay a saved beneficiary again?", answer: "Yes. Save the recipient, then start the next local transfer from that known beneficiary." },
@@ -497,7 +497,7 @@ export function AboutPage() {
             { title: "Readable money movement", copy: "Credits, debits, fees, and holds are posted through a double-entry ledger so a balance can be explained, not just displayed." },
             { title: "Verification before action", copy: "Email confirmation, identity review, and a transaction PIN sit in front of sensitive money movement." },
             { title: "Human support", copy: "A ticket or contact message stays attached to the customer question until someone replies and the case is closed." },
-            { title: "Honest product status", copy: "If a provider, issuer, or exchange-rate source is not connected, the service says so. The sandbox does not pretend a live rail is active." },
+            { title: "Honest product status", copy: "If a provider, issuer, or exchange-rate source is not connected, the service clearly displays the unavailable connection." },
             { title: "Local time, everywhere", copy: "The dashboard clock uses the browser timezone, so each customer sees activity in the timezone of the device they are using." },
             { title: "Administration with a record", copy: "Officers review KYC, verify deposits, confirm transfers, and manage content from Django admin, with audit logs for sensitive actions." },
           ]}
@@ -524,7 +524,7 @@ export function AboutPage() {
           "Customers see balances, activity, applications, and support in the portal.",
           "Officers see pending deposits, KYC documents, card applications, loans, and tickets in administration.",
           "Site content, FAQs, contact details, and logos can be updated without rewriting the website.",
-          "The current deployment remains a sandbox and is not presented as a licensed live deposit-taking service.",
+          "The BTB platform displays customer account and payment activity with clear status and review records.",
         ]}
         image="/images/about-team.jpg"
         alt="Team collaborating around a meeting table"
@@ -559,10 +559,10 @@ export function AboutPage() {
 
       <FaqBlock
         items={[
-          { question: "Is Bellmont Trust Bank a live bank?", answer: "This environment is a sandbox. Account opening and ledger records are operational inside the application, but they are not live deposit-taking or money transmission." },
+          { question: "Is Bellmont Trust Bank a live bank?", answer: "Bellmont Trust Bank provides digital account opening and ledger records through this banking platform." },
           { question: "Who reviews my documents?", answer: "An authorized officer reviews KYC records in administration and can approve or reject the file with notes." },
           { question: "Can the website content change?", answer: "Yes. FAQs, contact details, page content, and logos can be managed from Django admin." },
-          { question: "Do you publish live interest rates here?", answer: "No. This sandbox does not invent rates, fees from a live tariff, or exchange rates that are not connected to a verified source." },
+          { question: "Do you publish live interest rates here?", answer: "Rates and fees are displayed only when they are configured for the account or service." },
           { question: "Where do business customers start?", answer: "Business accounts are not open yet. Use the business page or contact desk to register interest." },
           { question: "Where do I start?", answer: "Open an account, verify your email, submit identity documents, then sign in to the portal after approval." },
         ]}

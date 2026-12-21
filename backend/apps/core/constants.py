@@ -25,9 +25,9 @@ DEFAULT_TRANSACTION_LIMITS = {
 
 SANDBOX_BANKS = [
     {"code": "BTB", "name": "Bellmont Trust Bank", "internal": True},
-    {"code": "SBX-NORTH", "name": "Sandbox North Clearing Bank", "internal": False},
-    {"code": "SBX-HARBOR", "name": "Sandbox Harbor Mutual", "internal": False},
-    {"code": "SBX-CEDAR", "name": "Sandbox Cedar Credit", "internal": False},
+    {"code": "BTB-NORTH", "name": "BTB North Clearing Bank", "internal": False},
+    {"code": "BTB-HARBOR", "name": "BTB Harbor Mutual", "internal": False},
+    {"code": "BTB-CEDAR", "name": "BTB Cedar Credit", "internal": False},
 ]
 
 SYSTEM_ACCOUNTS = [

@@ -41,8 +41,8 @@ class ReferenceView(APIView):
                 "currencies": [{"code": code, "name": name} for code, name in CURRENCIES],
                 "banks": SANDBOX_BANKS,
                 "notice": (
-                    "Bellmont Trust Bank is running as a sandbox. Balances and payment "
-                    "instructions are simulated and are not real-world money movement."
+                    "Bellmont Trust Bank account balances, payment instructions, "
+                    "and transaction records are managed by BTB."
                 ),
             }
         )

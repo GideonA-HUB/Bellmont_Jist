@@ -56,7 +56,7 @@ type Txn = {
 
 const actions = [
   { to: "/app/transfers/local", title: "Send money", copy: "Local transfer with review and PIN", icon: Send, tone: "blue" },
-  { to: "/app/deposits", title: "Deposit funds", copy: "Request a verified sandbox deposit", icon: Landmark, tone: "green" },
+  { to: "/app/deposits", title: "Deposit funds", copy: "Request and track a BTB deposit", icon: Landmark, tone: "green" },
   { to: "/app/cards", title: "Cards", copy: "Apply for or manage a card request", icon: CreditCard, tone: "navy" },
   { to: "/app/transactions", title: "Transactions", copy: "Search credits, debits, and receipts", icon: ReceiptText, tone: "sky" },
   { to: "/app/transfers/international", title: "International wire", copy: "Prepare a wire instruction", icon: Globe2, tone: "blue" },

@@ -72,7 +72,7 @@ export function DepositsPage() {
   }
   return (
     <div className="portal-stack">
-      <PageIntro eyebrow="Funding" title="Deposit funds" copy="Create a sandbox deposit request, follow the instructions, and track verification. Available balance changes only after review." />
+      <PageIntro eyebrow="Funding" title="Deposit funds" copy="Create a deposit request, follow the instructions, and track verification. Available balance changes only after review." />
       <section className="split-panel">
         <form className="card portal-panel" onSubmit={onSubmit}>
           <h2>New deposit request</h2>
@@ -139,7 +139,7 @@ export function CardsPage() {
   }
   return (
     <div className="portal-stack">
-      <PageIntro eyebrow="Cards" title="Cards" copy="Apply for a virtual or physical card, then follow each application. Live card numbers are not issued or stored in this sandbox." />
+      <PageIntro eyebrow="Cards" title="Cards" copy="Apply for a virtual or physical card, then follow each application. Live card numbers are not issued or stored." />
       <section className="split-panel">
         <form className="card portal-panel" onSubmit={apply}>
           <h2>Apply for a card</h2>

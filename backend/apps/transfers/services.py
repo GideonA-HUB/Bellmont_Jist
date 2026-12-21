@@ -55,7 +55,7 @@ class LocalQuoteView(APIView):
         amount = money(request.data.get("amount") or 0)
         bank = bank_by_code(str(request.data.get("bank_code", "")))
         if bank is None:
-            raise ValidationError({"bank_code": "Choose a supported sandbox bank."})
+            raise ValidationError({"bank_code": "Choose a supported BTB bank."})
         fee = quote_fee("local_transfer", account.currency, amount)
         return Response(
             {
@@ -102,7 +102,7 @@ class LocalTransferView(APIView):
             raise ValidationError({"pin": "Transaction PIN is incorrect."})
         bank = bank_by_code(str(data.get("bank_code") or ""))
         if bank is None:
-            raise ValidationError({"bank_code": "Choose a supported sandbox bank."})
+            raise ValidationError({"bank_code": "Choose a supported BTB bank."})
         account_number = str(data.get("account_number") or "").strip()
         beneficiary_name = str(data.get("beneficiary_name") or "").strip()
         if not account_number or not beneficiary_name:
@@ -218,7 +218,7 @@ class LocalTransferView(APIView):
             request.user,
             title="Local transfer submitted" if not destination else "Local transfer completed",
             body=(
-                f"{money_str(amount)} {account.currency} is held pending sandbox clearing."
+                f"{money_str(amount)} {account.currency} is held pending BTB clearing."
                 if not destination
                 else f"{money_str(amount)} {account.currency} was sent to {beneficiary_name}."
             ),
@@ -228,9 +228,9 @@ class LocalTransferView(APIView):
         record_audit(actor=request.user, action="local_transfer", target=transfer, request=request)
         body = serialize_local(transfer)
         body["detail"] = (
-            "Transfer completed on the sandbox ledger."
+            "Transfer completed on the BTB ledger."
             if destination
-            else "Transfer is pending. Funds are held until an authorized sandbox clearing decision."
+            else "Transfer is pending. Funds are held until an authorized BTB clearing decision."
         )
         return body, 201
 
@@ -257,7 +257,7 @@ class InternationalQuoteView(APIView):
                 "notice": (
                     "No verified FX provider is configured. Cross-currency wires cannot be priced or settled."
                     if not same
-                    else "Sandbox quote. Settlement still requires an authorized provider confirmation."
+                    else "BTB quote. Settlement is subject to authorized confirmation."
                 ),
             }
         )
@@ -420,7 +420,7 @@ class BeneficiaryListView(APIView):
     def post(self, request):
         bank = bank_by_code(str(request.data.get("bank_code") or ""))
         if bank is None:
-            raise ValidationError({"bank_code": "Choose a supported sandbox bank."})
+            raise ValidationError({"bank_code": "Choose a supported BTB bank."})
         item = Beneficiary.objects.create(
             owner=request.user,
             name=str(request.data.get("name") or "").strip(),
@@ -490,7 +490,7 @@ def complete_external_local(transfer: LocalTransfer, actor) -> None:
     txn.save(update_fields=["status", "posted_at"])
     transfer.status = LocalTransfer.Status.COMPLETED
     transfer.save(update_fields=["status", "updated_at"])
-    notify(transfer.customer, title="Local transfer completed", body=f"{txn.reference} has settled in the sandbox ledger.", category=Notification.Category.TRANSFER)
+    notify(transfer.customer, title="Local transfer completed", body=f"{txn.reference} has settled in the BTB ledger.", category=Notification.Category.TRANSFER)
 
 
 @transaction.atomic
@@ -523,7 +523,7 @@ def complete_wire(transfer: InternationalTransfer, actor) -> None:
     txn.posted_at = timezone.now()
     txn.save(update_fields=["status", "posted_at"])
     transfer.status = InternationalTransfer.Status.COMPLETED
-    transfer.provider_reference = transfer.provider_reference or "SANDBOX-ADMIN"
+    transfer.provider_reference = transfer.provider_reference or "BTB-ADMIN"
     transfer.save(update_fields=["status", "provider_reference", "updated_at"])
     notify(transfer.customer, title="International wire completed", body=f"{txn.reference} was marked completed by an authorized officer.", category=Notification.Category.TRANSFER)
 

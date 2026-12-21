@@ -11,7 +11,7 @@ from apps.core.spa import spa_index
 
 admin.site.site_header = "Bellmont Trust Bank"
 admin.site.site_title = "BTB Administration"
-admin.site.index_title = "Sandbox operations"
+admin.site.index_title = "BTB operations"
 
 
 @require_GET
