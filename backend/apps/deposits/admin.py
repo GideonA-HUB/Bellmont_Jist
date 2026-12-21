@@ -27,7 +27,7 @@ class DepositAddForm(forms.ModelForm):
 
     class Meta:
         model = Deposit
-        fields = ("customer", "account", "method", "amount", "currency", "provider_reference", "instructions", "created_at")
+        fields = ("customer", "account", "method", "amount", "currency", "provider_reference", "description", "instructions", "created_at")
 
     def clean(self):
         data = super().clean()
@@ -58,9 +58,9 @@ class DepositAdmin(admin.ModelAdmin):
     def get_fields(self, request, obj=None):
         if obj is None:
             return (*DepositAddForm.Meta.fields, "effective_at", "credit_now")
-        fields = ["reference", "customer", "account", "method", "amount", "currency", "provider_reference", "instructions", "created_at", "status", "verified_at", "verified_by", "transaction"]
+        fields = ["reference", "customer", "account", "method", "amount", "currency", "provider_reference", "description", "instructions", "created_at", "status", "verified_at", "verified_by", "transaction"]
         if obj.status == Deposit.Status.VERIFIED:
-            fields = ["reference", "customer", "account", "method", "amount", "currency", "provider_reference", "instructions", "created_at", "status", "verified_at", "verified_by", "transaction"]
+            fields = ["reference", "customer", "account", "method", "amount", "currency", "provider_reference", "description", "instructions", "created_at", "status", "verified_at", "verified_by", "transaction"]
         return fields
 
     def get_readonly_fields(self, request, obj=None):
@@ -82,6 +82,8 @@ class DepositAdmin(admin.ModelAdmin):
             obj.status = Deposit.Status.PENDING
         super().save_model(request, obj, form, change)
         if change and obj.status == Deposit.Status.VERIFIED and obj.transaction:
+            obj.transaction.description = obj.description or obj.reference
+            obj.transaction.save(update_fields=["description"])
             if obj.verified_at:
                 obj.transaction.created_at = obj.verified_at
                 obj.transaction.posted_at = obj.verified_at

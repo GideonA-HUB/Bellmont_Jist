@@ -219,7 +219,6 @@ export default function DashboardPage() {
               );
             })}
           </div>
-          <p className="snapshot-note">Figures come from the sandbox ledger. Pending items stay out of completed volume.</p>
         </aside>
       </section>
 

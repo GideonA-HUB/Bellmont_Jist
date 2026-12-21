@@ -25,6 +25,7 @@ class Deposit(models.Model):
     currency = models.CharField(max_length=3, choices=CURRENCIES)
     reference = models.CharField(max_length=32, unique=True)
     provider_reference = models.CharField(max_length=80, blank=True)
+    description = models.CharField(max_length=255, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     instructions = models.TextField()
     transaction = models.OneToOneField(Transaction, null=True, blank=True, on_delete=models.PROTECT, related_name="deposit")

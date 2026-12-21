@@ -36,6 +36,7 @@ def serialize_deposit(item: Deposit) -> dict:
         "currency": item.currency,
         "status": item.status,
         "instructions": item.instructions,
+        "description": item.description,
         "account_number": item.account.account_number,
         "transaction_reference": item.transaction.reference if item.transaction else "",
         "created_at": item.created_at.isoformat(),
@@ -76,6 +77,7 @@ class DepositListCreateView(APIView):
             raise ValidationError(
                 {"method": "No payment gateway is configured. Use bank transfer instructions and wait for verification."}
             )
+        description = str(request.data.get("description") or "").strip()[:255]
         deposit = Deposit.objects.create(
             customer=request.user,
             account=account,
@@ -83,6 +85,7 @@ class DepositListCreateView(APIView):
             amount=amount,
             currency=account.currency,
             reference=new_reference("DEP"),
+            description=description,
             instructions=SANDBOX_INSTRUCTIONS,
             status=Deposit.Status.PENDING,
         )
@@ -120,7 +123,7 @@ def verify_deposit(deposit: Deposit, actor, effective_at=None) -> Deposit:
         direction=Transaction.Direction.CREDIT,
         amount=deposit.amount,
         currency=deposit.currency,
-        description=f"Verified sandbox deposit {deposit.reference}",
+        description=deposit.description or deposit.reference,
         status=Transaction.Status.COMPLETED,
         created_at=effective_at,
         posted_at=effective_at,

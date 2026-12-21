@@ -120,8 +120,9 @@ class TransactionAdmin(admin.ModelAdmin):
             deposit = getattr(obj, "deposit", None)
             if deposit is not None:
                 effective_at = obj.posted_at or obj.created_at
+                deposit.description = obj.description
                 deposit.verified_at = effective_at
-                deposit.save(update_fields=["verified_at"])
+                deposit.save(update_fields=["description", "verified_at"])
 
     def has_add_permission(self, request):
         return False

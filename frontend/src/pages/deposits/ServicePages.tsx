@@ -14,6 +14,7 @@ type Deposit = {
   currency: string;
   status: string;
   instructions: string;
+  description?: string;
   created_at: string;
   verified_at?: string | null;
 };
@@ -62,7 +63,7 @@ export function DepositsPage() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     try {
-      const response = await api.post("/api/v1/deposits/", { amount: form.get("amount"), method: form.get("method") });
+      const response = await api.post("/api/v1/deposits/", { amount: form.get("amount"), method: form.get("method"), description: form.get("description") || "" });
       setStatus(`Deposit ${response.data.reference} created. Balance is unchanged until verification.`);
       await load();
     } catch (error) {
@@ -77,6 +78,7 @@ export function DepositsPage() {
           <h2>New deposit request</h2>
           <p className="notice">A deposit does not increase your available balance until it is verified.</p>
           <TextInput label="Amount" name="amount" required />
+          <TextInput label="Description" name="description" />
           <SelectInput label="Method" name="method" defaultValue="bank_transfer">
             <option value="bank_transfer">Bank transfer</option>
             <option value="other">Other approved method</option>
@@ -93,6 +95,7 @@ export function DepositsPage() {
                 <StatusPill value={item.status} />
               </div>
               <p>{formatMoney(item.amount, item.currency)} · {item.method.replaceAll("_", " ")}</p>
+              {item.description ? <p>{item.description}</p> : null}
               <small className="muted">Created {formatWhen(item.created_at)}{item.verified_at ? ` · Verified ${formatWhen(item.verified_at)}` : ""}</small>
               <pre className="instructions">{item.instructions}</pre>
             </article>
