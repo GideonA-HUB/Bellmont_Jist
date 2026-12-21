@@ -117,3 +117,54 @@ def test_verified_deposit_cannot_be_deleted(admin_client, customer):
     response = admin_client.post(reverse("admin:deposits_deposit_delete", args=[deposit.pk]), {"post": "yes"})
     assert response.status_code == 403
     assert Deposit.objects.filter(pk=deposit.pk).exists()
+
+
+def test_staff_deposit_can_credit_immediately(admin_client, customer):
+    account = open_checking_account(user=customer, currency="USD")
+    response = admin_client.post(
+        reverse("admin:deposits_deposit_add"),
+        {
+            "customer": customer.pk,
+            "account": account.pk,
+            "method": "bank_transfer",
+            "amount": "1200.50",
+            "currency": "USD",
+            "provider_reference": "",
+            "instructions": "Recorded by staff",
+            "credit_now": "on",
+        },
+    )
+    assert response.status_code == 302
+    deposit = Deposit.objects.get(customer=customer)
+    account.refresh_from_db()
+    assert deposit.status == Deposit.Status.VERIFIED
+    assert account.available_balance == Decimal("1200.50")
+    assert Transaction.objects.filter(customer=customer, type="deposit", status="completed").count() == 1
+
+
+def test_changing_kyc_status_in_admin_updates_the_profile(admin_client, customer):
+    from django.core.files.base import ContentFile
+
+    from apps.customers.models import CustomerProfile, KYCRecord
+
+    profile = customer.profile
+    profile.kyc_status = CustomerProfile.KycStatus.PENDING
+    profile.save()
+    record = KYCRecord.objects.create(
+        profile=profile, legal_full_name="Test Customer", document_type="passport", document_number="x",
+    )
+    record.document_image.save("id.pdf", ContentFile(b"%PDF-1.4"))
+    response = admin_client.post(
+        reverse("admin:customers_kycrecord_change", args=[record.pk]),
+        {
+            "profile": profile.pk, "legal_full_name": "Test Customer", "date_of_birth": "", "nationality": "",
+            "occupation": "", "residential_address": "", "issuing_country": "", "expiry_date": "",
+            "document_type": "passport", "status": "verified", "reviewer_notes": "",
+        },
+    )
+    assert response.status_code == 302, response.content[:500]
+    profile.refresh_from_db()
+    record.refresh_from_db()
+    assert record.status == "verified"
+    assert profile.kyc_status == CustomerProfile.KycStatus.VERIFIED
+    assert record.reviewed_by is not None

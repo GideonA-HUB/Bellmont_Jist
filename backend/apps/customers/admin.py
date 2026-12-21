@@ -1,9 +1,12 @@
 from django.contrib import admin, messages
+from django.utils import timezone
 from django.utils.html import format_html
 
 from apps.audit.services import record_audit
 from apps.customers.models import CustomerProfile, KYCRecord
 from apps.customers.views import file_url, review_kyc
+from apps.notifications.models import Notification
+from apps.notifications.services import notify
 
 
 def preview_file(file_field, label):
@@ -97,6 +100,44 @@ class KYCRecordAdmin(admin.ModelAdmin):
     )
     actions = ["approve_kyc", "reject_kyc"]
     date_hierarchy = "created_at"
+
+    def save_model(self, request, obj, form, change):
+        """Keep the customer's profile in step when the status is changed on this form.
+
+        The website reads the status from the customer profile, so changing only the KYC record
+        left the customer seeing "pending" after an officer marked the record verified.
+        """
+        status_changed = "status" in form.changed_data
+        if change and status_changed and obj.status in (KYCRecord.Status.VERIFIED, KYCRecord.Status.REJECTED):
+            obj.reviewed_by = request.user
+            obj.reviewed_at = timezone.now()
+        super().save_model(request, obj, form, change)
+        if not (status_changed or not change):
+            return
+        profile = obj.profile
+        mapping = {
+            KYCRecord.Status.VERIFIED: profile.KycStatus.VERIFIED,
+            KYCRecord.Status.REJECTED: profile.KycStatus.REJECTED,
+            KYCRecord.Status.PENDING: profile.KycStatus.PENDING,
+        }
+        new_status = mapping[obj.status]
+        if profile.kyc_status != new_status:
+            profile.kyc_status = new_status
+            profile.save(update_fields=["kyc_status", "updated_at"])
+            if obj.status in (KYCRecord.Status.VERIFIED, KYCRecord.Status.REJECTED):
+                approved = obj.status == KYCRecord.Status.VERIFIED
+                notify(
+                    profile.user,
+                    title="Identity verification approved" if approved else "Identity verification needs attention",
+                    body="Your identity has been verified." if approved else "Your identity documents were not approved.",
+                    category=Notification.Category.ACCOUNT,
+                )
+            record_audit(
+                actor=request.user,
+                action="kyc_approved" if obj.status == KYCRecord.Status.VERIFIED else "kyc_status_changed",
+                target=obj,
+                request=request,
+            )
 
     def document_preview(self, obj):
         return preview_file(obj.document_image, "KYC document")

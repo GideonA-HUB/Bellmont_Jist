@@ -8,6 +8,16 @@ from apps.deposits.services import SANDBOX_INSTRUCTIONS, reject_deposit, verify_
 
 
 class DepositAddForm(forms.ModelForm):
+    credit_now = forms.BooleanField(
+        required=False,
+        initial=True,
+        label="Verify and credit the account now",
+        help_text=(
+            "Posts the deposit to the ledger immediately, dated now, so it appears in the customer's "
+            "balance, transactions and dashboard. Untick to leave it pending for later verification."
+        ),
+    )
+
     class Meta:
         model = Deposit
         fields = ("customer", "account", "method", "amount", "currency", "provider_reference", "instructions")
@@ -40,7 +50,7 @@ class DepositAdmin(admin.ModelAdmin):
 
     def get_fields(self, request, obj=None):
         if obj is None:
-            return DepositAddForm.Meta.fields
+            return (*DepositAddForm.Meta.fields, "credit_now")
         return [field.name for field in Deposit._meta.fields]
 
     def get_readonly_fields(self, request, obj=None):
@@ -61,6 +71,16 @@ class DepositAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
         if not change:
             record_audit(actor=request.user, action="deposit_recorded_by_staff", target=obj, request=request)
+            if form.cleaned_data.get("credit_now"):
+                if not (request.user.is_superuser or request.user.has_perm("deposits.verify_deposit")):
+                    self.message_user(request, "You do not have permission to verify deposits; it was left pending.", messages.WARNING)
+                    return
+                try:
+                    verify_deposit(obj, request.user)
+                    record_audit(actor=request.user, action="deposit_verified", target=obj, request=request)
+                    self.message_user(request, f"{obj.reference} was verified and the account was credited.", messages.SUCCESS)
+                except Exception as exc:
+                    self.message_user(request, f"{obj.reference} was saved as pending: {exc}", messages.ERROR)
 
     def has_delete_permission(self, request, obj=None):
         # A verified deposit is tied to a posted ledger transaction and must be kept.
