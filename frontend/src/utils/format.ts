@@ -8,11 +8,39 @@ export function formatMoney(value: string | number, currency = "USD", hidden = f
   }
 }
 
-export function formatWhen(value: string, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
+export function browserTimeZone() {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+}
+
+/** Returns the zone if the browser understands it, otherwise the browser's own zone. */
+export function resolveTimeZone(zone?: string | null) {
+  if (zone) {
+    try {
+      new Intl.DateTimeFormat(undefined, { timeZone: zone });
+      return zone;
+    } catch {
+      // fall through to the browser zone
+    }
+  }
+  return browserTimeZone();
+}
+
+// One zone is used for every date and time in the portal: the location chosen in Settings.
+let activeTimeZone = browserTimeZone();
+
+export function setActiveTimeZone(zone?: string | null) {
+  activeTimeZone = resolveTimeZone(zone);
+}
+
+export function getActiveTimeZone() {
+  return activeTimeZone;
+}
+
+export function formatWhen(value: string, timeZone = activeTimeZone) {
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone,
+    timeZone: resolveTimeZone(timeZone),
   }).format(new Date(value));
 }
 

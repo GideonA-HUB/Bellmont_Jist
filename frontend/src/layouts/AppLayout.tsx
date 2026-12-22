@@ -7,7 +7,7 @@ import LanguageSwitcher from "../components/common/LanguageSwitcher";
 import { useClock } from "../hooks/useClock";
 import { useAuth } from "../stores/auth";
 import { useAssets } from "../stores/assets";
-import { formatMoney } from "../utils/format";
+import { formatMoney, setActiveTimeZone } from "../utils/format";
 
 const groups = [
   {
@@ -48,6 +48,8 @@ const groups = [
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const clock = useClock(user?.timezone || undefined);
+  // Every date shown in the portal follows the same zone as this clock.
+  setActiveTimeZone(clock.timeZone);
   const navigate = useNavigate();
   const loadAssets = useAssets((state) => state.load);
   const [open, setOpen] = useState(false);
@@ -113,14 +115,14 @@ export default function AppLayout() {
       </aside>
       <div>
         <header className="topbar">
-          <button className="btn btn-ghost mobile-only" onClick={() => setOpen(true)} aria-label="Open navigation">Menu</button>
-          <div>
+          <button className="btn btn-ghost mobile-only topbar-menu" onClick={() => setOpen(true)} aria-label="Open navigation">Menu</button>
+          <div className="topbar-date">
             <strong translate="no">{clock.dateLabel}</strong>
             <div className="muted" translate="no">{clock.timeLabel} · {clock.timeZone}</div>
           </div>
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <div className="topbar-actions">
             <LanguageSwitcher />
-            <NavLink to="/app" className="btn btn-ghost" translate="no">{formatMoney(balance, currency)}</NavLink>
+            <NavLink to="/app" className="btn btn-ghost topbar-balance" translate="no">{formatMoney(balance, currency)}</NavLink>
             <NavLink to="/app/notifications" className="topbar-bell" aria-label="Notifications">
               <Bell size={18} />
               {unread ? <span>{unread}</span> : null}

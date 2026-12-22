@@ -1192,3 +1192,189 @@ font { background: transparent !important; box-shadow: none !important; }
   }
   .menu-toggle { display: block; }
 }
+
+/* =====================================================================
+   Portal layout polish: compact balance card, no sideways scrolling
+   ===================================================================== */
+.app-shell > div { min-width: 0; }
+.topbar-actions { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.topbar-date { min-width: 0; }
+
+/* Compact balance card (desktop and mobile) */
+.dash-hero { align-items: start; }
+.dash-balance { padding: 18px 20px; gap: 4px; min-height: 0; border-radius: 22px; }
+.dash-avatar { width: 40px; height: 40px; font-size: 0.9rem; }
+.dash-identity { gap: 10px; }
+.dash-identity p { font-size: 0.8rem; }
+.dash-identity strong { font-size: 1rem; }
+.dash-clock strong { font-size: 1.15rem; }
+.dash-clock span { font-size: 0.76rem; }
+.dash-balance-label { margin: 8px 0 0; font-size: 0.82rem; }
+.dash-balance .balance-row { margin: 2px 0 4px; gap: 8px; }
+.dash-balance .balance-row strong { font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.15; }
+.icon-toggle { width: 34px; height: 34px; }
+.dash-flow { gap: 8px; margin: 8px 0 10px; }
+.dash-flow div { padding: 9px 12px; border-radius: 14px; }
+.dash-flow span { font-size: 0.74rem; }
+.dash-flow strong { margin-top: 2px; font-size: 0.98rem; }
+.dash-balance-foot { gap: 8px; }
+.account-chip { flex: 1 1 200px; padding: 8px 10px; gap: 10px; border-radius: 14px; }
+.account-chip-icon { width: 32px; height: 32px; border-radius: 11px; }
+.account-chip small { font-size: 0.72rem; }
+.account-chip strong { font-size: 0.9rem; }
+.dash-hero-actions { gap: 8px; }
+.dash-hero-actions .btn { min-height: 38px; padding: 0 14px; font-size: 0.86rem; }
+.dash-balance:before { width: 130px; height: 130px; left: -40px; bottom: -55px; }
+.dash-balance:after { width: 160px; height: 160px; right: -40px; top: -50px; }
+
+/* Compact snapshot, so it sits level with the balance card */
+.dash-side { padding: 16px 18px; }
+.stat-row { padding: 7px 0; gap: 10px; grid-template-columns: 34px minmax(0, 1fr); }
+.stat-row .metric-icon { width: 34px; height: 34px; }
+.stat-copy span { font-size: 0.78rem; }
+.stat-copy strong { font-size: 0.94rem; }
+
+/* Tablet and phone: the page can never be wider than the screen */
+@media (max-width: 980px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    flex-wrap: nowrap;
+  }
+  .topbar-actions { display: contents; }
+  .topbar-menu { grid-column: 1; grid-row: 1; min-height: 38px; padding: 0 14px; }
+  .topbar-date { grid-column: 2; grid-row: 1; font-size: 0.8rem; line-height: 1.3; }
+  .topbar-date .muted { font-size: 0.74rem; overflow-wrap: anywhere; }
+  .topbar .topbar-bell { grid-column: 3; grid-row: 1; width: 38px; height: 38px; }
+  .topbar .avatar { grid-column: 4; grid-row: 1; width: 38px; height: 38px; border-radius: 13px; font-size: 0.85rem; }
+  .topbar .lang-switch { grid-column: 1; grid-row: 2; }
+  .topbar .topbar-balance { grid-column: 2 / span 3; grid-row: 2; justify-self: stretch; min-height: 38px; padding: 0 14px; font-size: 0.9rem; justify-content: center; }
+  .content { padding: 12px 12px 28px; gap: 14px; }
+  .portal-stack { gap: 14px; }
+}
+
+/* Phone */
+@media (max-width: 720px) {
+  .portal-panel, .card.portal-panel { padding: 16px; }
+
+  /* Balance card */
+  .dash-balance { padding: 16px; border-radius: 20px; }
+  .dash-balance-top { flex-direction: row; align-items: center; }
+  .dash-clock { text-align: right; }
+  .dash-clock span { display: none; }
+  .dash-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-balance-foot { flex-direction: column; align-items: stretch; }
+  .account-chip { flex: 0 0 auto; flex-wrap: nowrap; }
+  .account-chip .status { margin-left: auto; }
+  .dash-hero-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .dash-hero-actions .btn { width: 100%; justify-content: center; padding: 0 10px; }
+
+  /* Four summary cards in a 2 x 2 grid */
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metric-card { min-height: 0; padding: 12px; }
+  .metric-card .metric-icon { display: none; }
+  .metric-card strong { margin: 6px 0 4px; font-size: 1.02rem; }
+  .metric-card .muted { font-size: 0.8rem; }
+  .metric-card small { font-size: 0.72rem; }
+
+  /* Snapshot in two columns */
+  .dash-side { padding: 14px; }
+  .stat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  .stat-row { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 8px 0; }
+  .stat-row .metric-icon { display: none; }
+
+  /* Action tiles in two columns */
+  .dash-actions h2 { font-size: 1.25rem; }
+  .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .action-tile { min-height: 0; padding: 12px; gap: 4px; border-radius: 18px; }
+  .action-tile .metric-icon { display: grid; width: 36px; height: 36px; margin-bottom: 2px; }
+  .action-tile strong { font-size: 0.92rem; }
+  .action-tile span:not(.metric-icon) { font-size: 0.76rem; line-height: 1.35; }
+
+  /* Activity rows */
+  .activity-row { gap: 8px; align-items: flex-start; }
+  .activity-row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .activity-meta { flex: 0 0 auto; }
+  .panel-head h2 { font-size: 1.15rem; }
+  .page-intro h1 { font-size: 1.6rem; }
+
+  /* Keep the scroll dock small and out of the way */
+  .scroll-dock { right: 8px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 30px; opacity: 0.92; }
+  .scroll-dock-btn { width: 24px; height: 24px; }
+  .scroll-dock-btn svg { width: 14px; height: 14px; }
+}
+
+/* Two-column panels and form grids stack on tablets and phones */
+@media (max-width: 980px) {
+  .dash-hero, .split-panel, .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .portal-panel, .card, .field, .password-wrap, input, select, textarea { min-width: 0; max-width: 100%; }
+  .kyc-banner { min-width: 0; }
+}
+
+/* Data tables become stacked cards on phones, so nothing scrolls sideways */
+@media (max-width: 720px) {
+  .table-wrap { overflow: visible; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+  .table-wrap thead { display: none; }
+  .table-wrap tr {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border: 1px solid #e3ecf3;
+    border-radius: 14px;
+    background: #fbfdff;
+  }
+  .table-wrap td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .table-wrap td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: var(--btb-slate);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-align: left;
+  }
+}
+
+/* Phone grids (placed last so they win over the generic stacking rules above) */
+@media (max-width: 720px) {
+  .metric-grid, .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Phone: compact identity banner */
+@media (max-width: 720px) {
+  .kyc-banner { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px 12px; padding: 12px 14px; border-radius: 18px; }
+  .kyc-banner-icon { width: 38px; height: 38px; }
+  .kyc-banner-icon svg { width: 18px; height: 18px; }
+  .kyc-banner-copy > p:last-child { margin-top: 4px; font-size: 0.82rem; line-height: 1.4; }
+  .kyc-banner-title strong { font-size: 0.95rem; }
+  .kyc-banner .btn { grid-column: 1 / -1; min-height: 40px; }
+}
+
+/* Phone: the two-row header scrolls away instead of covering the screen */
+@media (max-width: 720px) {
+  .topbar { position: relative; background: #fff; }
+  .panel-head > a { white-space: nowrap; }
+}
+
+/* Tablet */
+@media (min-width: 721px) and (max-width: 980px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .action-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kyc-banner { flex-direction: row; align-items: center; }
+  .kyc-banner .btn { width: auto; }
+  .dash-balance-top { flex-direction: row; align-items: center; }
+  .dash-clock { text-align: right; }
+  .topbar { position: sticky; }
+}

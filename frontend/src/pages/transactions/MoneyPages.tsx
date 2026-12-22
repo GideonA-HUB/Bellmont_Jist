@@ -68,12 +68,12 @@ export function TransactionsPage() {
               <tbody>
                 {items.map((item) => (
                   <tr key={item.id}>
-                    <td><Link to={`/app/transactions/${item.id}`}>{item.reference}</Link></td>
-                    <td>{item.type.replaceAll("_", " ")}</td>
-                    <td>{item.description}</td>
-                    <td className={item.direction === "debit" ? "debit" : "credit"}>{item.direction === "debit" ? "-" : "+"}{formatMoney(item.amount, item.currency)}</td>
-                    <td>{formatWhen(item.posted_at || item.created_at)}</td>
-                    <td><StatusPill value={item.status} /></td>
+                    <td data-label="Reference"><Link to={`/app/transactions/${item.id}`}>{item.reference}</Link></td>
+                    <td data-label="Type">{item.type.replaceAll("_", " ")}</td>
+                    <td data-label="Description">{item.description}</td>
+                    <td data-label="Amount" className={item.direction === "debit" ? "debit" : "credit"}>{item.direction === "debit" ? "-" : "+"}{formatMoney(item.amount, item.currency)}</td>
+                    <td data-label="Date">{formatWhen(item.posted_at || item.created_at)}</td>
+                    <td data-label="Status"><StatusPill value={item.status} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -284,12 +284,12 @@ export function TransferHistoryPage() {
               <tbody>
                 {items.map((item) => (
                   <tr key={`${item.kind}-${item.id}`}>
-                    <td>{item.reference}</td>
-                    <td>{item.kind}</td>
-                    <td>{item.beneficiary_name}</td>
-                    <td>{item.amount} {item.currency}</td>
-                    <td><StatusPill value={item.status} /></td>
-                    <td>{item.created_at ? formatWhen(item.created_at) : "—"}</td>
+                    <td data-label="Reference">{item.reference}</td>
+                    <td data-label="Kind">{item.kind}</td>
+                    <td data-label="Beneficiary">{item.beneficiary_name}</td>
+                    <td data-label="Amount">{item.amount} {item.currency}</td>
+                    <td data-label="Status"><StatusPill value={item.status} /></td>
+                    <td data-label="Date">{item.created_at ? formatWhen(item.created_at) : "—"}</td>
                   </tr>
                 ))}
               </tbody>

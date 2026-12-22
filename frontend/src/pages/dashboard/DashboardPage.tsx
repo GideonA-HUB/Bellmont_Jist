@@ -67,8 +67,9 @@ const actions = [
 
 export default function DashboardPage() {
   usePageMeta("Dashboard", "Your Bellmont Trust Bank account overview.");
-  const clock = useClock();
   const user = useAuth((state) => state.user);
+  // Same zone as the top bar: the location chosen in Settings (falls back to the device zone).
+  const clock = useClock(user?.timezone || undefined);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [transactions, setTransactions] = useState<Txn[]>([]);
   const [hidden, setHidden] = useState(true);

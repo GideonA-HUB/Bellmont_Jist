@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { browserTimeZone as readBrowserTimeZone, resolveTimeZone } from "../utils/format";
 
-export function browserTimeZone() {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-}
+export const browserTimeZone = readBrowserTimeZone;
 
 export function formatClock(date: Date, timeZone = browserTimeZone()) {
   const dateLabel = new Intl.DateTimeFormat(undefined, {
@@ -26,7 +25,7 @@ export function formatClock(date: Date, timeZone = browserTimeZone()) {
 }
 
 export function useClock(preferredZone?: string) {
-  const zone = preferredZone || browserTimeZone();
+  const zone = resolveTimeZone(preferredZone);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {

@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import api, { apiMessage } from "../../api/client";
 import { PasswordInput, SelectInput, TextArea, TextInput } from "../../components/forms/Fields";
 import { EmptyState, PageIntro, StatusPill } from "../../components/portal/PortalBits";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useAuth } from "../../stores/auth";
 import { formatWhen } from "../../utils/format";
+import { timeZoneOptions } from "../../utils/timezones";
 
 type Profile = {
   email: string;
@@ -69,6 +70,7 @@ export function SettingsPage() {
   const [records, setRecords] = useState<KycRecord[]>([]);
   const [status, setStatus] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const zoneOptions = useMemo(() => timeZoneOptions(profile.timezone), [profile.timezone]);
 
   async function refresh() {
     const [profileRes, kycRes, me] = await Promise.all([
@@ -183,7 +185,9 @@ export function SettingsPage() {
             <TextInput label="City" name="city" value={profile.city} onChange={(event) => setProfile({ ...profile, city: event.target.value })} />
             <TextInput label="State" name="state" value={profile.state} onChange={(event) => setProfile({ ...profile, state: event.target.value })} />
             <TextInput label="Postal code" name="postal_code" value={profile.postal_code} onChange={(event) => setProfile({ ...profile, postal_code: event.target.value })} />
-            <TextInput label="Timezone" name="timezone" value={profile.timezone} onChange={(event) => setProfile({ ...profile, timezone: event.target.value })} />
+            <SelectInput label="Location / time zone" name="timezone" value={profile.timezone} onChange={(event) => setProfile({ ...profile, timezone: event.target.value })}>
+              {zoneOptions.map((zone) => <option key={zone.value} value={zone.value}>{zone.label}</option>)}
+            </SelectInput>
           </div>
           <PasswordInput label="Password to confirm phone changes" name="password" />
           <button className="btn btn-primary" type="submit">Save profile</button>
