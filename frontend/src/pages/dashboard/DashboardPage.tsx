@@ -74,7 +74,7 @@ export default function DashboardPage() {
   const [transactions, setTransactions] = useState<Txn[]>([]);
   const [hidden, setHidden] = useState(true);
   const [loading, setLoading] = useState(true);
-  const [name, setName] = useState("");
+  const [fullName, setFullName] = useState("");
   const location = useLocation();
 
   useEffect(() => {
@@ -90,7 +90,7 @@ export default function DashboardPage() {
         if (!active) return;
         setSummary(summaryRes.data);
         setTransactions(txnRes.data.results || []);
-        setName(profileRes.data.first_name);
+        setFullName([profileRes.data.first_name, profileRes.data.last_name].filter(Boolean).join(" "));
       } finally {
         if (active) setLoading(false);
       }
@@ -161,7 +161,7 @@ export default function DashboardPage() {
               {user?.profile_image ? <img className="dash-avatar" src={user.profile_image} alt="" /> : <div className="dash-avatar">{initials}</div>}
               <div>
                 <p>{clock.greeting}</p>
-                <strong>{name || user?.first_name}</strong>
+                <strong>{fullName || [user?.first_name, user?.last_name].filter(Boolean).join(" ")}</strong>
               </div>
             </div>
             <div className="dash-clock" translate="no">

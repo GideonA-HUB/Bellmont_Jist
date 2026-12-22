@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { ArrowRight, Bell, ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
 import api from "../api/client";
 import BrandLogo from "../components/common/BrandLogo";
@@ -78,7 +78,9 @@ export default function AppLayout() {
     <div className="app-shell">
       <button className={`drawer-backdrop ${open ? "show" : ""}`} aria-label="Close menu" onClick={() => setOpen(false)} />
       <aside className={`sidebar ${open ? "open" : ""}`}>
-        <BrandLogo variant="light" />
+        <Link className="sidebar-brand" to="/" aria-label="Bellmont Trust Bank homepage" onClick={() => setOpen(false)}>
+          <BrandLogo variant="light" />
+        </Link>
         <div className="profile-card">
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
             {user?.profile_image ? <img className="avatar" src={user.profile_image} alt="" /> : <div className="avatar">{initials}</div>}
