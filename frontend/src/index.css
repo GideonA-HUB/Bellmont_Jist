@@ -1378,3 +1378,33 @@ font { background: transparent !important; box-shadow: none !important; }
   .dash-clock { text-align: right; }
   .topbar { position: sticky; }
 }
+
+/* Two-panel pages: panels keep their natural height instead of stretching to match each other */
+.split-panel { align-items: start; }
+.portal-panel { align-content: start; }
+
+/* Deposit page */
+.deposit-split { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); }
+.deposit-form { position: sticky; top: 96px; gap: 12px; padding: 20px; }
+.deposit-form h2 { font-size: 1.15rem; }
+.deposit-form .notice { margin: 0; padding: 10px 12px; font-size: 0.86rem; line-height: 1.45; }
+.deposit-form .btn { min-height: 44px; }
+.deposit-form p { margin: 0; overflow-wrap: anywhere; }
+.deposit-history { padding: 20px; gap: 8px; }
+.deposit-history h2 { font-size: 1.15rem; }
+.history-scroll { display: grid; max-height: min(72vh, 760px); overflow: auto; margin: 0 -8px; padding: 0 8px; scrollbar-width: thin; }
+.history-scroll .history-card { gap: 4px; padding: 12px 0; }
+.history-scroll .history-card p { margin: 0; }
+.history-scroll .history-card .panel-head { align-items: center; }
+.history-details summary { cursor: pointer; color: var(--btb-blue); font-weight: 600; font-size: 0.84rem; margin-top: 2px; }
+.history-details .instructions { margin-top: 8px; font-size: 0.8rem; overflow-wrap: anywhere; }
+
+@media (max-width: 1120px) {
+  .deposit-split { grid-template-columns: minmax(0, 1fr); }
+  .deposit-form { position: static; }
+  .history-scroll { max-height: none; overflow: visible; margin: 0; padding: 0; }
+}
+
+.split-panel > * { min-width: 0; }
+.file-drop { min-width: 0; }
+.file-drop input[type="file"] { max-width: 100%; min-width: 0; }

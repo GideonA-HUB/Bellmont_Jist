@@ -73,8 +73,8 @@ export function DepositsPage() {
   return (
     <div className="portal-stack">
       <PageIntro eyebrow="Funding" title="Deposit funds" copy="Create a deposit request, follow the instructions, and track verification. Available balance changes only after review." />
-      <section className="split-panel">
-        <form className="card portal-panel" onSubmit={onSubmit}>
+      <section className="split-panel deposit-split">
+        <form className="card portal-panel deposit-form" onSubmit={onSubmit}>
           <h2>New deposit request</h2>
           <p className="notice">A deposit does not increase your available balance until it is verified.</p>
           <TextInput label="Amount" name="amount" required />
@@ -86,9 +86,12 @@ export function DepositsPage() {
           <button className="btn btn-primary" type="submit">Create deposit request</button>
           {status ? <p>{status}</p> : null}
         </form>
-        <div className="card portal-panel">
-          <h2>Deposit history</h2>
-          {items.length === 0 ? <EmptyState title="No deposits yet." copy="Submitted deposit requests and their instructions will appear here." /> : items.map((item) => (
+        <div className="card portal-panel deposit-history">
+          <div className="panel-head">
+            <h2>Deposit history</h2>
+            {items.length > 0 ? <span className="muted">{items.length} {items.length === 1 ? "deposit" : "deposits"}</span> : null}
+          </div>
+          {items.length === 0 ? <EmptyState title="No deposits yet." copy="Submitted deposit requests and their instructions will appear here." /> : <div className="history-scroll">{items.map((item) => (
             <article className="history-card" key={item.id}>
               <div className="panel-head">
                 <strong>{item.reference}</strong>
@@ -97,9 +100,12 @@ export function DepositsPage() {
               <p>{formatMoney(item.amount, item.currency)} · {item.method.replaceAll("_", " ")}</p>
               {item.description ? <p>{item.description}</p> : null}
               <small className="muted">Created {formatWhen(item.created_at)}{item.verified_at ? ` · Verified ${formatWhen(item.verified_at)}` : ""}</small>
-              <pre className="instructions">{item.instructions}</pre>
+              <details className="history-details">
+                <summary>Funding instructions</summary>
+                <pre className="instructions">{item.instructions}</pre>
+              </details>
             </article>
-          ))}
+          ))}</div>}
         </div>
       </section>
     </div>
