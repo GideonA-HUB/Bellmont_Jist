@@ -17,21 +17,10 @@ const links = [
 export default function PublicLayout() {
   const [open, setOpen] = useState(false);
   const load = useAssets((state) => state.load);
-  const assets = useAssets((state) => state.assets);
 
   useEffect(() => {
     void load();
-    const favicon = assets.favicon?.url;
-    if (favicon) {
-      let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
-      if (!link) {
-        link = document.createElement("link");
-        link.rel = "icon";
-        document.head.appendChild(link);
-      }
-      link.href = favicon;
-    }
-  }, [load, assets.favicon?.url]);
+  }, [load]);
 
   return (
     <>

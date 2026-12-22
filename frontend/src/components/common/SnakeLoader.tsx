@@ -17,6 +17,7 @@ export default function SnakeLoader({ size = "inline", label = "Loading" }: Prop
     return (
       <div className="snake-full">
         <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
+          <img src="/brand/btb-mark.svg" alt="" width={56} height={56} />
           {snake}
           <strong>Bellmont Trust Bank</strong>
         </div>

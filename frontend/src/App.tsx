@@ -34,11 +34,20 @@ export default function App() {
   const hydrate = useAuth((state) => state.hydrate);
   const ready = useAuth((state) => state.ready);
   const loadAssets = useAssets((state) => state.load);
+  const favicon = useAssets((state) => state.assets.favicon?.url);
 
   useEffect(() => {
     void hydrate();
     void loadAssets();
   }, [hydrate, loadAssets]);
+
+  useEffect(() => {
+    if (!favicon) return;
+    const links = document.querySelectorAll<HTMLLinkElement>("link[rel='icon'], link[rel='shortcut icon'], link[rel='apple-touch-icon']");
+    links.forEach((link) => {
+      link.href = favicon;
+    });
+  }, [favicon]);
 
   if (!ready) return <SnakeLoader size="full" label="Loading Bellmont Trust Bank" />;
 

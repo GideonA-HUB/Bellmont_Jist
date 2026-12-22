@@ -101,7 +101,8 @@ img { max-width: 100%; }
 .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--btb-navy); }
 .brand-on-dark { color: white; }
-.brand img, .brand-fallback { height: 36px; }
+.brand img, .brand-fallback { height: 36px; width: 36px; border-radius: 10px; }
+.brand-logo { display: block; height: 40px; width: auto; max-width: 240px; object-fit: contain; }
 .brand-fallback {
   width: 36px;
   border-radius: 10px;
@@ -1167,7 +1168,7 @@ font { background: transparent !important; box-shadow: none !important; }
 
 /* Header fit with the language switcher */
 .brand { white-space: nowrap; }
-.brand img, .brand-fallback { flex: 0 0 auto; }
+.brand img, .brand-fallback, .brand-logo { flex: 0 0 auto; }
 .nav-links a, .nav-links .btn { white-space: nowrap; }
 .terms-lang { position: absolute; top: 16px; right: 16px; z-index: 2; }
 @media (min-width: 1181px) {

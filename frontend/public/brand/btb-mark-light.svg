@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Bellmont Trust Bank">
+  <rect width="80" height="80" rx="20" fill="#0B4F86"/>
+  <path d="M40 11.5 64.5 23.2v17.6c0 14.6-9.8 24-24.5 28.7C25.3 64.8 15.5 55.4 15.5 40.8V23.2L40 11.5Z" fill="#28B6EA"/>
+  <path d="M40 17.2 59.2 26.6v13.4c0 11.4-7.6 18.8-19.2 22.6-11.6-3.8-19.2-11.2-19.2-22.6V26.6L40 17.2Z" fill="#087FC1"/>
+  <path d="M24.8 44.2 40 24.8l15.2 19.4h-7.1L40 33.4l-8.1 10.8h-7.1Z" fill="#FFFFFF"/>
+  <path d="M28.6 47.4h22.8c.4 5.2-4.4 8.8-11.4 8.8s-11.8-3.6-11.4-8.8Z" fill="#FFFFFF"/>
+  <rect x="38.4" y="55.2" width="3.2" height="3.4" rx="1.6" fill="#073B65"/>
+</svg>
